@@ -1,0 +1,65 @@
+export type ActivityCategory =
+  | "party_activity"
+  | "skill_competition"
+  | "warm_visit"
+  | "volunteer_service";
+
+export type RegistrationStatus = "registered" | "waitlist" | "cancelled";
+
+export type CheckinStatus = "pending" | "checked_in" | "absent";
+
+export interface User {
+  id: number;
+  name: string;
+  phone: string;
+  idCard: string;
+  isPartyMember: number;
+  avatar?: string;
+  createdAt: string;
+}
+
+export interface Activity {
+  id: number;
+  title: string;
+  category: ActivityCategory;
+  description: string;
+  location: string;
+  startTime: string;
+  endTime: string;
+  quota: number;
+  targetAudience: string;
+  serviceHours?: number;
+  status: "upcoming" | "ongoing" | "completed" | "cancelled";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Registration {
+  id: number;
+  activityId: number;
+  userId: number;
+  status: RegistrationStatus;
+  waitlistOrder?: number;
+  registeredAt: string;
+}
+
+export interface CheckinRecord {
+  id: number;
+  activityId: number;
+  userId: number;
+  status: CheckinStatus;
+  checkinTime?: string;
+  serviceHours?: number;
+}
+
+export interface Statistics {
+  totalActivities: number;
+  totalRegistrations: number;
+  totalVolunteerHours: number;
+  avgParticipation: number;
+  byCategory: {
+    category: ActivityCategory;
+    count: number;
+    registrations: number;
+  }[];
+}

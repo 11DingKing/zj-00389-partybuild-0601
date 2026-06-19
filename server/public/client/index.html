@@ -1,0 +1,1537 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>瑞净人家 - 党建活动</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue",
+          sans-serif;
+        background: #f5f5f5;
+        color: #333;
+        max-width: 480px;
+        margin: 0 auto;
+        min-height: 100vh;
+        position: relative;
+        padding-bottom: 70px;
+      }
+      .header {
+        background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+        color: white;
+        padding: 20px 16px 24px;
+        position: relative;
+      }
+      .header h1 {
+        font-size: 20px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .header .subtitle {
+        font-size: 12px;
+        opacity: 0.85;
+        margin-top: 4px;
+      }
+      .header .user-info {
+        position: absolute;
+        top: 20px;
+        right: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+      }
+      .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .stats-bar {
+        background: white;
+        margin: -16px 16px 0;
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        position: relative;
+        z-index: 10;
+      }
+      .stat-item {
+        flex: 1;
+        text-align: center;
+      }
+      .stat-item:not(:last-child) {
+        border-right: 1px solid #f0f0f0;
+      }
+      .stat-item .num {
+        font-size: 22px;
+        font-weight: 600;
+        color: #c41e3a;
+      }
+      .stat-item .label {
+        font-size: 12px;
+        color: #999;
+        margin-top: 4px;
+      }
+
+      .tab-bar {
+        position: fixed;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        max-width: 480px;
+        background: white;
+        display: flex;
+        border-top: 1px solid #eee;
+        padding-bottom: env(safe-area-inset-bottom);
+        z-index: 100;
+      }
+      .tab-item {
+        flex: 1;
+        text-align: center;
+        padding: 10px 0;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .tab-item .icon {
+        font-size: 22px;
+      }
+      .tab-item .label {
+        font-size: 11px;
+        margin-top: 2px;
+        color: #999;
+      }
+      .tab-item.active .label {
+        color: #c41e3a;
+        font-weight: 500;
+      }
+
+      .category-tabs {
+        display: flex;
+        padding: 16px;
+        gap: 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .category-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .category-tab {
+        flex-shrink: 0;
+        padding: 8px 16px;
+        background: white;
+        border-radius: 20px;
+        font-size: 13px;
+        color: #666;
+        border: 1px solid #eee;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .category-tab.active {
+        background: #c41e3a;
+        color: white;
+        border-color: #c41e3a;
+      }
+
+      .section-title {
+        padding: 0 16px;
+        margin: 8px 0 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .section-title h2 {
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .section-title .more {
+        font-size: 12px;
+        color: #999;
+      }
+
+      .activity-card {
+        background: white;
+        margin: 0 16px 12px;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+      }
+      .activity-banner {
+        height: 100px;
+        background: linear-gradient(135deg, #ff6b6b 0%, #c41e3a 100%);
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 36px;
+      }
+      .activity-banner.skill {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      }
+      .activity-banner.warm {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      }
+      .activity-banner.volunteer {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+      }
+      .activity-tag {
+        position: absolute;
+        top: 10px;
+        left: 12px;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+        color: #333;
+        font-weight: 500;
+      }
+      .activity-status {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+        color: white;
+      }
+      .activity-body {
+        padding: 14px;
+      }
+      .activity-title {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .activity-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        font-size: 12px;
+        color: #999;
+      }
+      .activity-meta .item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .activity-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #f5f5f5;
+      }
+      .quota-info {
+        font-size: 12px;
+        color: #666;
+      }
+      .quota-info .num {
+        color: #c41e3a;
+        font-weight: 600;
+      }
+      .quota-info.full .num {
+        color: #faad14;
+      }
+      .btn-register {
+        background: #c41e3a;
+        color: white;
+        border: none;
+        padding: 6px 16px;
+        border-radius: 16px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .btn-register:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+      }
+
+      .empty {
+        text-align: center;
+        padding: 60px 20px;
+        color: #ccc;
+      }
+      .empty .icon {
+        font-size: 48px;
+        margin-bottom: 12px;
+      }
+      .empty .text {
+        font-size: 14px;
+      }
+
+      .detail-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 200;
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+      }
+      .detail-modal.show {
+        display: flex;
+      }
+      .detail-content {
+        background: white;
+        width: 100%;
+        max-width: 480px;
+        max-height: 90vh;
+        border-radius: 16px 16px 0 0;
+        overflow-y: auto;
+        animation: slideUp 0.3s;
+      }
+      @keyframes slideUp {
+        from {
+          transform: translateY(100%);
+        }
+        to {
+          transform: translateY(0);
+        }
+      }
+      .detail-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.5);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        z-index: 10;
+      }
+      .detail-banner {
+        height: 160px;
+        background: linear-gradient(135deg, #ff6b6b 0%, #c41e3a 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 48px;
+        position: relative;
+      }
+      .detail-banner.skill {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      }
+      .detail-banner.warm {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      }
+      .detail-banner.volunteer {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+      }
+      .detail-body {
+        padding: 20px;
+      }
+      .detail-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+      .detail-info {
+        background: #f9f9f9;
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 16px;
+      }
+      .detail-info-row {
+        display: flex;
+        padding: 6px 0;
+        font-size: 13px;
+      }
+      .detail-info-row .icon {
+        width: 20px;
+        color: #c41e3a;
+      }
+      .detail-info-row .label {
+        width: 60px;
+        color: #999;
+      }
+      .detail-info-row .value {
+        flex: 1;
+        color: #333;
+      }
+      .detail-section-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        padding-left: 8px;
+        border-left: 3px solid #c41e3a;
+      }
+      .detail-desc {
+        font-size: 13px;
+        line-height: 1.6;
+        color: #666;
+        margin-bottom: 20px;
+      }
+      .detail-footer {
+        position: sticky;
+        bottom: 0;
+        background: white;
+        padding: 12px 16px;
+        border-top: 1px solid #eee;
+        display: flex;
+        gap: 12px;
+      }
+      .btn-primary {
+        flex: 1;
+        background: #c41e3a;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 24px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .btn-primary:disabled {
+        background: #ccc;
+      }
+      .btn-secondary {
+        flex: 1;
+        background: white;
+        color: #c41e3a;
+        border: 1px solid #c41e3a;
+        padding: 12px;
+        border-radius: 24px;
+        font-size: 15px;
+        cursor: pointer;
+      }
+
+      .my-registration-card {
+        background: white;
+        margin: 0 16px 12px;
+        border-radius: 12px;
+        padding: 14px;
+        display: flex;
+        gap: 12px;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
+      }
+      .my-reg-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #ff6b6b 0%, #c41e3a 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        flex-shrink: 0;
+      }
+      .my-reg-icon.skill {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      }
+      .my-reg-icon.warm {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      }
+      .my-reg-icon.volunteer {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+      }
+      .my-reg-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .my-reg-title {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .my-reg-meta {
+        font-size: 12px;
+        color: #999;
+        margin-bottom: 8px;
+      }
+      .my-reg-status {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 11px;
+      }
+      .my-reg-status.registered {
+        background: #f6ffed;
+        color: #52c41a;
+      }
+      .my-reg-status.waitlist {
+        background: #fffbe6;
+        color: #faad14;
+      }
+      .my-reg-status.checked {
+        background: #e6f7ff;
+        color: #1890ff;
+      }
+      .my-reg-status.cancelled {
+        background: #f5f5f5;
+        color: #999;
+      }
+
+      .profile-header {
+        background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+        padding: 40px 20px 30px;
+        color: white;
+      }
+      .profile-user {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .profile-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        font-weight: 500;
+      }
+      .profile-name {
+        font-size: 18px;
+        font-weight: 600;
+      }
+      .profile-phone {
+        font-size: 13px;
+        opacity: 0.8;
+        margin-top: 4px;
+      }
+      .profile-tag {
+        display: inline-block;
+        margin-top: 6px;
+        padding: 2px 8px;
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 10px;
+        font-size: 11px;
+      }
+
+      .profile-stats {
+        background: white;
+        margin: -20px 16px 0;
+        border-radius: 12px;
+        padding: 18px 0;
+        display: flex;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        position: relative;
+        z-index: 10;
+      }
+
+      .menu-list {
+        background: white;
+        margin: 16px;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .menu-item {
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid #f5f5f5;
+        cursor: pointer;
+      }
+      .menu-item:last-child {
+        border-bottom: none;
+      }
+      .menu-item .icon {
+        font-size: 20px;
+        width: 24px;
+      }
+      .menu-item .text {
+        flex: 1;
+        font-size: 14px;
+      }
+      .menu-item .arrow {
+        color: #ccc;
+      }
+
+      .toast {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0, 0, 0, 0.75);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-size: 14px;
+        z-index: 999;
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+      }
+
+      .checkin-section {
+        background: white;
+        margin: 16px;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
+      }
+      .checkin-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+        margin: 0 auto 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        color: white;
+      }
+      .checkin-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .checkin-desc {
+        font-size: 13px;
+        color: #999;
+        margin-bottom: 16px;
+      }
+      .checkin-btn {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+        color: white;
+        border: none;
+        padding: 12px 40px;
+        border-radius: 24px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .checkin-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="toast" class="toast"></div>
+
+    <!-- 活动列表页 -->
+    <div id="page-home" class="page active">
+      <div class="header">
+        <h1>🏠 瑞净人家</h1>
+        <div class="subtitle">党建品牌活动平台</div>
+        <div class="user-info" id="userInfoHeader">
+          <span id="userName">点击登录</span>
+          <div class="avatar" id="userAvatar">+</div>
+        </div>
+      </div>
+
+      <div class="stats-bar" id="userStats" style="display: none">
+        <div class="stat-item">
+          <div class="num" id="statActivities">0</div>
+          <div class="label">已报名</div>
+        </div>
+        <div class="stat-item">
+          <div class="num" id="statCheckins">0</div>
+          <div class="label">已参与</div>
+        </div>
+        <div class="stat-item">
+          <div class="num" id="statHours">0h</div>
+          <div class="label">志愿时长</div>
+        </div>
+      </div>
+
+      <div class="category-tabs" id="categoryTabs">
+        <div class="category-tab active" data-category="all">全部</div>
+        <div class="category-tab" data-category="party_activity">党员活动</div>
+        <div class="category-tab" data-category="skill_competition">
+          技能比武
+        </div>
+        <div class="category-tab" data-category="warm_visit">暖心慰问</div>
+        <div class="category-tab" data-category="volunteer_service">
+          志愿服务
+        </div>
+      </div>
+
+      <div class="section-title">
+        <h2>精彩活动</h2>
+        <span class="more" id="activityCount">加载中...</span>
+      </div>
+
+      <div id="activityList"></div>
+    </div>
+
+    <!-- 我的报名页 -->
+    <div id="page-mine" class="page">
+      <div class="profile-header">
+        <div class="profile-user">
+          <div class="profile-avatar" id="profileAvatar">+</div>
+          <div>
+            <div class="profile-name" id="profileName">未登录</div>
+            <div class="profile-phone" id="profilePhone">
+              点击登录体验完整功能
+            </div>
+            <div class="profile-tag" id="profileTag" style="display: none">
+              共产党员
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="stat-item">
+          <div class="num" id="myStatActivities">0</div>
+          <div class="label">报名活动</div>
+        </div>
+        <div class="stat-item">
+          <div class="num" id="myStatCheckins">0</div>
+          <div class="label">参与活动</div>
+        </div>
+        <div class="stat-item">
+          <div class="num" id="myStatHours">0h</div>
+          <div class="label">志愿时长</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top: 20px">
+        <h2>我的报名</h2>
+      </div>
+
+      <div id="myRegistrations"></div>
+    </div>
+
+    <!-- 签到页 -->
+    <div id="page-checkin" class="page">
+      <div class="header">
+        <h1>✅ 活动签到</h1>
+        <div class="subtitle">扫码或选择活动进行签到</div>
+      </div>
+
+      <div class="checkin-section">
+        <div class="checkin-icon">📱</div>
+        <div class="checkin-title">活动签到</div>
+        <div class="checkin-desc">请选择正在进行的活动进行签到</div>
+        <select
+          id="checkinActivitySelect"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 16px;
+          "
+        >
+          <option value="">请选择活动</option>
+        </select>
+        <button class="checkin-btn" id="checkinBtn" disabled>立即签到</button>
+      </div>
+
+      <div class="section-title">
+        <h2>签到记录</h2>
+      </div>
+
+      <div id="checkinHistory"></div>
+    </div>
+
+    <!-- 底部导航 -->
+    <div class="tab-bar">
+      <div class="tab-item active" data-page="home">
+        <div class="icon">🏠</div>
+        <div class="label">活动</div>
+      </div>
+      <div class="tab-item" data-page="checkin">
+        <div class="icon">✅</div>
+        <div class="label">签到</div>
+      </div>
+      <div class="tab-item" data-page="mine">
+        <div class="icon">👤</div>
+        <div class="label">我的</div>
+      </div>
+    </div>
+
+    <!-- 活动详情弹窗 -->
+    <div class="detail-modal" id="detailModal">
+      <div class="detail-content">
+        <div class="detail-close" id="detailClose">×</div>
+        <div class="detail-banner" id="detailBanner">
+          <span id="detailIcon">🎉</span>
+        </div>
+        <div class="detail-body">
+          <div class="detail-title" id="detailTitle"></div>
+          <div class="detail-info">
+            <div class="detail-info-row">
+              <span class="icon">📅</span>
+              <span class="label">时间</span>
+              <span class="value" id="detailTime"></span>
+            </div>
+            <div class="detail-info-row">
+              <span class="icon">📍</span>
+              <span class="label">地点</span>
+              <span class="value" id="detailLocation"></span>
+            </div>
+            <div class="detail-info-row">
+              <span class="icon">👥</span>
+              <span class="label">名额</span>
+              <span class="value" id="detailQuota"></span>
+            </div>
+            <div class="detail-info-row">
+              <span class="icon">🎯</span>
+              <span class="label">面向</span>
+              <span class="value" id="detailTarget"></span>
+            </div>
+            <div
+              class="detail-info-row"
+              id="detailHoursRow"
+              style="display: none"
+            >
+              <span class="icon">⏱️</span>
+              <span class="label">时长</span>
+              <span class="value" id="detailHours"></span>
+            </div>
+          </div>
+          <div class="detail-section-title">活动介绍</div>
+          <div class="detail-desc" id="detailDesc"></div>
+        </div>
+        <div class="detail-footer" id="detailFooter">
+          <button class="btn-primary" id="detailRegisterBtn">立即报名</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 登录弹窗 -->
+    <div class="detail-modal" id="loginModal">
+      <div class="detail-content" style="max-height: 60vh">
+        <div class="detail-close" id="loginClose">×</div>
+        <div class="detail-body">
+          <div class="detail-title">手机号登录</div>
+          <p style="color: #999; font-size: 13px; margin-bottom: 20px">
+            输入手机号登录，新用户自动注册
+          </p>
+          <div style="margin-bottom: 16px">
+            <label
+              style="
+                display: block;
+                margin-bottom: 6px;
+                font-size: 13px;
+                color: #666;
+              "
+              >姓名</label
+            >
+            <input
+              type="text"
+              id="loginName"
+              placeholder="请输入姓名"
+              style="
+                width: 100%;
+                padding: 12px;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+          </div>
+          <div style="margin-bottom: 16px">
+            <label
+              style="
+                display: block;
+                margin-bottom: 6px;
+                font-size: 13px;
+                color: #666;
+              "
+              >手机号</label
+            >
+            <input
+              type="tel"
+              id="loginPhone"
+              placeholder="请输入手机号"
+              style="
+                width: 100%;
+                padding: 12px;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                font-size: 14px;
+              "
+            />
+          </div>
+          <div style="margin-bottom: 20px">
+            <label
+              style="
+                display: block;
+                margin-bottom: 6px;
+                font-size: 13px;
+                color: #666;
+              "
+            >
+              <input
+                type="checkbox"
+                id="loginIsParty"
+                style="margin-right: 6px"
+              />
+              我是共产党员
+            </label>
+          </div>
+          <button class="btn-primary" id="loginSubmitBtn" style="width: 100%">
+            登录 / 注册
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API = "/api";
+      let currentUser = JSON.parse(localStorage.getItem("rj_user") || "null");
+      let currentCategory = "all";
+      let activities = [];
+      let myRegistrations = [];
+      let selectedActivity = null;
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2000);
+      }
+
+      function formatTime(iso) {
+        const d = new Date(iso);
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function formatTimeShort(iso) {
+        const d = new Date(iso);
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      const categoryConfig = {
+        party_activity: {
+          label: "党员活动",
+          icon: "🎖️",
+          bannerClass: "",
+          iconClass: "",
+        },
+        skill_competition: {
+          label: "技能比武",
+          icon: "🏆",
+          bannerClass: "skill",
+          iconClass: "skill",
+        },
+        warm_visit: {
+          label: "暖心慰问",
+          icon: "💝",
+          bannerClass: "warm",
+          iconClass: "warm",
+        },
+        volunteer_service: {
+          label: "志愿服务",
+          icon: "🤝",
+          bannerClass: "volunteer",
+          iconClass: "volunteer",
+        },
+      };
+
+      const statusConfig = {
+        upcoming: { label: "未开始", color: "#666" },
+        ongoing: { label: "进行中", color: "#52c41a" },
+        completed: { label: "已结束", color: "#999" },
+      };
+
+      function loadActivities() {
+        let url = `${API}/activities?pageSize=50`;
+        if (currentCategory !== "all") {
+          url += `&category=${currentCategory}`;
+        }
+
+        fetch(url)
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.success) {
+              activities = data.data.list;
+              document.getElementById("activityCount").textContent =
+                `共${data.data.total}场`;
+              renderActivityList();
+            }
+          });
+      }
+
+      function renderActivityList() {
+        const listEl = document.getElementById("activityList");
+        if (activities.length === 0) {
+          listEl.innerHTML =
+            '<div class="empty"><div class="icon">📭</div><div class="text">暂无活动</div></div>';
+          return;
+        }
+
+        listEl.innerHTML = activities
+          .map((act) => {
+            const cat =
+              categoryConfig[act.category] || categoryConfig.party_activity;
+            const status = statusConfig[act.status] || statusConfig.upcoming;
+            const isFull = !act.hasQuota;
+            const isRegistered = myRegistrations.some(
+              (r) => r.activityId === act.id && r.status !== "cancelled",
+            );
+
+            return `
+          <div class="activity-card" data-id="${act.id}">
+            <div class="activity-banner ${cat.bannerClass}">
+              <span style="font-size: 40px;">${cat.icon}</span>
+              <span class="activity-tag">${cat.label}</span>
+              <span class="activity-status">${status.label}</span>
+            </div>
+            <div class="activity-body">
+              <div class="activity-title">${act.title}</div>
+              <div class="activity-meta">
+                <span class="item">📅 ${formatTimeShort(act.startTime)}</span>
+                <span class="item">📍 ${act.location}</span>
+              </div>
+              <div class="activity-footer">
+                <div class="quota-info ${isFull ? "full" : ""}">
+                  <span class="num">${act.registeredCount}</span>/${act.quota}人
+                  ${act.waitlistCount > 0 ? ` · 候补${act.waitlistCount}人` : ""}
+                </div>
+                ${
+                  act.status === "completed"
+                    ? '<span style="font-size:12px; color:#999;">已结束</span>'
+                    : isRegistered
+                      ? '<span style="font-size:12px; color:#52c41a;">已报名</span>'
+                      : `<button class="btn-register" data-id="${act.id}" onclick="event.stopPropagation(); handleQuickRegister(${act.id})">
+                        ${isFull ? "候补报名" : "立即报名"}
+                      </button>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+          })
+          .join("");
+
+        document.querySelectorAll(".activity-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const id = Number(card.dataset.id);
+            showActivityDetail(id);
+          });
+        });
+      }
+
+      function showActivityDetail(id) {
+        const act = activities.find((a) => a.id === id);
+        if (!act) return;
+        selectedActivity = act;
+
+        const cat =
+          categoryConfig[act.category] || categoryConfig.party_activity;
+        const isRegistered = myRegistrations.some(
+          (r) => r.activityId === act.id && r.status !== "cancelled",
+        );
+        const myReg = myRegistrations.find(
+          (r) => r.activityId === act.id && r.status !== "cancelled",
+        );
+
+        document.getElementById("detailBanner").className =
+          "detail-banner " + cat.bannerClass;
+        document.getElementById("detailIcon").textContent = cat.icon;
+        document.getElementById("detailTitle").textContent = act.title;
+        document.getElementById("detailTime").textContent =
+          `${formatTime(act.startTime)} ~ ${formatTime(act.endTime).split(" ")[1]}`;
+        document.getElementById("detailLocation").textContent = act.location;
+        document.getElementById("detailQuota").textContent =
+          `${act.registeredCount}/${act.quota}人 ${act.waitlistCount > 0 ? `(候补${act.waitlistCount}人)` : ""}`;
+        document.getElementById("detailTarget").textContent =
+          act.targetAudience || "全体人员";
+        document.getElementById("detailDesc").textContent =
+          act.description || "暂无详细介绍";
+
+        if (act.serviceHours && act.serviceHours > 0) {
+          document.getElementById("detailHoursRow").style.display = "flex";
+          document.getElementById("detailHours").textContent =
+            act.serviceHours + "小时";
+        } else {
+          document.getElementById("detailHoursRow").style.display = "none";
+        }
+
+        const footerEl = document.getElementById("detailFooter");
+        if (act.status === "completed") {
+          footerEl.innerHTML =
+            '<button class="btn-primary" disabled style="flex:1;">活动已结束</button>';
+        } else if (isRegistered) {
+          const statusText =
+            myReg.status === "waitlist" ? "候补报名中" : "已报名";
+          footerEl.innerHTML = `
+          <button class="btn-secondary" onclick="handleCancelRegister(${act.id})">取消报名</button>
+          <button class="btn-primary" disabled style="flex:1;">${statusText}</button>
+        `;
+        } else {
+          const isFull = !act.hasQuota;
+          footerEl.innerHTML = `
+          <button class="btn-primary" onclick="handleRegister(${act.id})" style="flex:1;">
+            ${isFull ? "加入候补" : "立即报名"}
+          </button>
+        `;
+        }
+
+        document.getElementById("detailModal").classList.add("show");
+      }
+
+      function handleQuickRegister(id) {
+        if (!currentUser) {
+          showLoginModal();
+          return;
+        }
+        doRegister(id);
+      }
+
+      function handleRegister(id) {
+        if (!currentUser) {
+          document.getElementById("detailModal").classList.remove("show");
+          showLoginModal();
+          return;
+        }
+        doRegister(id);
+      }
+
+      function doRegister(activityId) {
+        fetch(`${API}/registrations`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ activityId, userId: currentUser.id }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.success) {
+              showToast(data.data.message || "报名成功");
+              loadActivities();
+              loadMyRegistrations();
+              loadUserStats();
+              if (selectedActivity && selectedActivity.id === activityId) {
+                showActivityDetail(activityId);
+              }
+            } else {
+              showToast(data.message || "报名失败");
+            }
+          });
+      }
+
+      function handleCancelRegister(activityId) {
+        if (!confirm("确定要取消报名吗？")) return;
+
+        fetch(`${API}/registrations/cancel`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ activityId, userId: currentUser.id }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.success) {
+              showToast("已取消报名");
+              loadActivities();
+              loadMyRegistrations();
+              loadUserStats();
+              if (selectedActivity && selectedActivity.id === activityId) {
+                showActivityDetail(activityId);
+              }
+            } else {
+              showToast(data.message || "操作失败");
+            }
+          });
+      }
+
+      function loadMyRegistrations() {
+        if (!currentUser) {
+          document.getElementById("myRegistrations").innerHTML =
+            '<div class="empty"><div class="icon">🔐</div><div class="text">登录后查看我的报名</div></div>';
+          return;
+        }
+
+        fetch(`${API}/registrations/user/${currentUser.id}`)
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.success) {
+              myRegistrations = data.data;
+              renderMyRegistrations();
+            }
+          });
+      }
+
+      function renderMyRegistrations() {
+        const listEl = document.getElementById("myRegistrations");
+        const validRegs = myRegistrations.filter(
+          (r) => r.status !== "cancelled",
+        );
+
+        if (validRegs.length === 0) {
+          listEl.innerHTML =
+            '<div class="empty"><div class="icon">📋</div><div class="text">暂无报名记录</div></div>';
+          return;
+        }
+
+        listEl.innerHTML = validRegs
+          .map((reg) => {
+            const cat =
+              categoryConfig[reg.category] || categoryConfig.party_activity;
+            let statusClass = "registered";
+            let statusText = "已报名";
+
+            if (reg.checkinStatus === "checked_in") {
+              statusClass = "checked";
+              statusText = "已签到";
+            } else if (reg.status === "waitlist") {
+              statusClass = "waitlist";
+              statusText = "候补第" + reg.waitlistOrder + "位";
+            }
+
+            return `
+          <div class="my-registration-card" onclick="showActivityDetail(${reg.activityId})">
+            <div class="my-reg-icon ${cat.iconClass}">${cat.icon}</div>
+            <div class="my-reg-info">
+              <div class="my-reg-title">${reg.title}</div>
+              <div class="my-reg-meta">📅 ${formatTimeShort(reg.startTime)} · 📍 ${reg.location}</div>
+              <span class="my-reg-status ${statusClass}">${statusText}</span>
+              ${reg.serviceHours ? `<span style="margin-left:8px; font-size:11px; color:#52c41a;">+${reg.serviceHours}h</span>` : ""}
+            </div>
+          </div>
+        `;
+          })
+          .join("");
+      }
+
+      function loadUserStats() {
+        if (!currentUser) {
+          document.getElementById("userStats").style.display = "none";
+          document.getElementById("myStatActivities").textContent = "0";
+          document.getElementById("myStatCheckins").textContent = "0";
+          document.getElementById("myStatHours").textContent = "0h";
+          return;
+        }
+
+        document.getElementById("userStats").style.display = "flex";
+
+        fetch(`${API}/statistics/user/${currentUser.id}`)
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.success) {
+              const s = data.data;
+              document.getElementById("statActivities").textContent =
+                s.totalActivities;
+              document.getElementById("statCheckins").textContent =
+                s.totalCheckins;
+              document.getElementById("statHours").textContent =
+                s.totalVolunteerHours + "h";
+              document.getElementById("myStatActivities").textContent =
+                s.totalActivities;
+              document.getElementById("myStatCheckins").textContent =
+                s.totalCheckins;
+              document.getElementById("myStatHours").textContent =
+                s.totalVolunteerHours + "h";
+            }
+          });
+      }
+
+      function loadCheckinPage() {
+        if (!currentUser) {
+          document.getElementById("checkinBtn").disabled = true;
+          document.getElementById("checkinHistory").innerHTML =
+            '<div class="empty"><div class="icon">🔐</div><div class="text">登录后查看签到记录</div></div>';
+          return;
+        }
+
+        fetch(`${API}/activities?status=ongoing&pageSize=20`)
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.success) {
+              const select = document.getElementById("checkinActivitySelect");
+              const ongoingActivities = data.data.list.filter(
+                (a) => a.status === "upcoming" || a.status === "ongoing",
+              );
+
+              if (ongoingActivities.length === 0) {
+                select.innerHTML = '<option value="">暂无进行中的活动</option>';
+              } else {
+                select.innerHTML =
+                  '<option value="">请选择活动</option>' +
+                  ongoingActivities
+                    .map((a) => `<option value="${a.id}">${a.title}</option>`)
+                    .join("");
+              }
+            }
+          });
+
+        fetch(`${API}/checkin/user/${currentUser.id}`)
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.success) {
+              const records = data.data;
+              const listEl = document.getElementById("checkinHistory");
+
+              if (records.length === 0) {
+                listEl.innerHTML =
+                  '<div class="empty"><div class="icon">📝</div><div class="text">暂无签到记录</div></div>';
+                return;
+              }
+
+              listEl.innerHTML = records
+                .map((rec) => {
+                  const cat =
+                    categoryConfig[rec.category] ||
+                    categoryConfig.party_activity;
+                  return `
+                <div class="my-registration-card">
+                  <div class="my-reg-icon ${cat.iconClass}">${cat.icon}</div>
+                  <div class="my-reg-info">
+                    <div class="my-reg-title">${rec.title}</div>
+                    <div class="my-reg-meta">✅ ${formatTimeShort(rec.checkinTime)}</div>
+                    ${rec.serviceHours ? `<span class="my-reg-status checked">+${rec.serviceHours} 志愿时长</span>` : ""}
+                  </div>
+                </div>
+              `;
+                })
+                .join("");
+            }
+          });
+      }
+
+      function doCheckin() {
+        const select = document.getElementById("checkinActivitySelect");
+        const activityId = Number(select.value);
+
+        if (!activityId) {
+          showToast("请选择活动");
+          return;
+        }
+
+        fetch(`${API}/checkin`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ activityId, userId: currentUser.id }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.success) {
+              showToast(
+                "签到成功！" +
+                  (data.data.serviceHours > 0
+                    ? ` +${data.data.serviceHours}志愿时长`
+                    : ""),
+              );
+              loadCheckinPage();
+              loadUserStats();
+              loadMyRegistrations();
+            } else {
+              showToast(data.message || "签到失败");
+            }
+          });
+      }
+
+      function updateUserUI() {
+        if (currentUser) {
+          document.getElementById("userName").textContent = currentUser.name;
+          document.getElementById("userAvatar").textContent =
+            currentUser.name[0];
+          document.getElementById("profileAvatar").textContent =
+            currentUser.name[0];
+          document.getElementById("profileName").textContent = currentUser.name;
+          document.getElementById("profilePhone").textContent =
+            currentUser.phone;
+
+          if (currentUser.isPartyMember) {
+            document.getElementById("profileTag").style.display =
+              "inline-block";
+          } else {
+            document.getElementById("profileTag").style.display = "none";
+          }
+
+          document.getElementById("checkinBtn").disabled = false;
+        } else {
+          document.getElementById("userName").textContent = "点击登录";
+          document.getElementById("userAvatar").textContent = "+";
+          document.getElementById("profileAvatar").textContent = "+";
+          document.getElementById("profileName").textContent = "未登录";
+          document.getElementById("profilePhone").textContent =
+            "点击登录体验完整功能";
+          document.getElementById("profileTag").style.display = "none";
+          document.getElementById("checkinBtn").disabled = true;
+        }
+      }
+
+      function showLoginModal() {
+        if (currentUser) {
+          document.getElementById("loginName").value = currentUser.name;
+          document.getElementById("loginPhone").value = currentUser.phone;
+          document.getElementById("loginIsParty").checked =
+            currentUser.isPartyMember;
+        }
+        document.getElementById("loginModal").classList.add("show");
+      }
+
+      function handleLogin() {
+        const name = document.getElementById("loginName").value.trim();
+        const phone = document.getElementById("loginPhone").value.trim();
+        const isParty = document.getElementById("loginIsParty").checked;
+
+        if (!name) {
+          showToast("请输入姓名");
+          return;
+        }
+        if (!phone || !/^1\d{10}$/.test(phone)) {
+          showToast("请输入正确的手机号");
+          return;
+        }
+
+        fetch(`${API}/users/findOrCreate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, phone, isPartyMember: isParty ? 1 : 0 }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.success) {
+              currentUser = data.data;
+              localStorage.setItem("rj_user", JSON.stringify(currentUser));
+              updateUserUI();
+              loadMyRegistrations();
+              loadUserStats();
+              loadCheckinPage();
+              loadActivities();
+              document.getElementById("loginModal").classList.remove("show");
+              showToast("登录成功");
+            } else {
+              showToast(data.message || "登录失败");
+            }
+          });
+      }
+
+      function switchPage(page) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document.getElementById("page-" + page).classList.add("active");
+
+        document
+          .querySelectorAll(".tab-item")
+          .forEach((t) => t.classList.remove("active"));
+        document
+          .querySelector(`.tab-item[data-page="${page}"]`)
+          .classList.add("active");
+
+        if (page === "mine") {
+          loadMyRegistrations();
+          loadUserStats();
+        } else if (page === "checkin") {
+          loadCheckinPage();
+        }
+      }
+
+      function initEvents() {
+        document.querySelectorAll(".tab-item").forEach((item) => {
+          item.addEventListener("click", () => switchPage(item.dataset.page));
+        });
+
+        document
+          .getElementById("userInfoHeader")
+          .addEventListener("click", showLoginModal);
+        document
+          .querySelector(".profile-user")
+          .addEventListener("click", showLoginModal);
+
+        document
+          .getElementById("categoryTabs")
+          .addEventListener("click", (e) => {
+            const tab = e.target.closest(".category-tab");
+            if (!tab) return;
+            document
+              .querySelectorAll(".category-tab")
+              .forEach((t) => t.classList.remove("active"));
+            tab.classList.add("active");
+            currentCategory = tab.dataset.category;
+            loadActivities();
+          });
+
+        document.getElementById("detailClose").addEventListener("click", () => {
+          document.getElementById("detailModal").classList.remove("show");
+        });
+
+        document.getElementById("loginClose").addEventListener("click", () => {
+          document.getElementById("loginModal").classList.remove("show");
+        });
+
+        document
+          .getElementById("loginSubmitBtn")
+          .addEventListener("click", handleLogin);
+
+        document.getElementById("checkinBtn").addEventListener("click", () => {
+          if (!currentUser) {
+            showLoginModal();
+            return;
+          }
+          doCheckin();
+        });
+
+        document
+          .getElementById("checkinActivitySelect")
+          .addEventListener("change", function () {
+            document.getElementById("checkinBtn").disabled = !this.value;
+          });
+
+        ["detailModal", "loginModal"].forEach((id) => {
+          document.getElementById(id).addEventListener("click", (e) => {
+            if (e.target.id === id) {
+              document.getElementById(id).classList.remove("show");
+            }
+          });
+        });
+      }
+
+      function init() {
+        initEvents();
+        updateUserUI();
+        loadActivities();
+        if (currentUser) {
+          loadMyRegistrations();
+          loadUserStats();
+        }
+      }
+
+      init();
+    </script>
+  </body>
+</html>

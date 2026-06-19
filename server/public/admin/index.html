@@ -1,0 +1,2031 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>瑞净人家 - 管理后台</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/antd@5.12.0/dist/reset.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #f0f2f5;
+      }
+      .header {
+        background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+        color: white;
+        padding: 0 24px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .header h1 {
+        font-size: 20px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .header .badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+      }
+      .layout {
+        display: flex;
+        min-height: calc(100vh - 64px);
+      }
+      .sidebar {
+        width: 200px;
+        background: white;
+        border-right: 1px solid #e8e8e8;
+        padding: 16px 0;
+      }
+      .menu-item {
+        padding: 12px 24px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #333;
+        transition: all 0.2s;
+      }
+      .menu-item:hover {
+        background: #f5f5f5;
+        color: #c41e3a;
+      }
+      .menu-item.active {
+        background: #fff1f0;
+        color: #c41e3a;
+        border-right: 3px solid #c41e3a;
+      }
+      .content {
+        flex: 1;
+        padding: 24px;
+        overflow-y: auto;
+      }
+      .page-header {
+        margin-bottom: 24px;
+      }
+      .page-header h2 {
+        font-size: 20px;
+        margin-bottom: 8px;
+      }
+      .page-header p {
+        color: #666;
+        font-size: 14px;
+      }
+      .stat-cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .stat-card {
+        background: white;
+        padding: 24px;
+        border-radius: 8px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      }
+      .stat-card .label {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
+      .stat-card .value {
+        font-size: 28px;
+        font-weight: 600;
+        color: #333;
+      }
+      .stat-card .trend {
+        font-size: 12px;
+        color: #52c41a;
+        margin-top: 4px;
+      }
+      .card {
+        background: white;
+        border-radius: 8px;
+        padding: 24px;
+        margin-bottom: 16px;
+      }
+      .card-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .category-chart {
+        display: flex;
+        gap: 24px;
+        align-items: center;
+      }
+      .category-bar {
+        flex: 1;
+      }
+      .bar-item {
+        margin-bottom: 16px;
+      }
+      .bar-item .label {
+        font-size: 14px;
+        color: #333;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .bar-item .bar {
+        height: 24px;
+        background: #f0f0f0;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .bar-item .bar-fill {
+        height: 100%;
+        border-radius: 12px;
+        transition: width 0.5s;
+      }
+      .bar-party {
+        background: linear-gradient(90deg, #c41e3a, #ff4d4f);
+      }
+      .bar-skill {
+        background: linear-gradient(90deg, #1890ff, #40a9ff);
+      }
+      .bar-warm {
+        background: linear-gradient(90deg, #faad14, #ffc53d);
+      }
+      .bar-volunteer {
+        background: linear-gradient(90deg, #52c41a, #73d13d);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #f0f0f0;
+      }
+      th {
+        background: #fafafa;
+        font-weight: 500;
+        color: #666;
+        font-size: 14px;
+      }
+      tr:hover {
+        background: #fafafa;
+      }
+      .tag {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+      }
+      .tag-party {
+        background: #fff1f0;
+        color: #cf1322;
+      }
+      .tag-skill {
+        background: #e6f7ff;
+        color: #096dd9;
+      }
+      .tag-warm {
+        background: #fffbe6;
+        color: #d48806;
+      }
+      .tag-volunteer {
+        background: #f6ffed;
+        color: #389e0d;
+      }
+      .tag-success {
+        background: #f6ffed;
+        color: #52c41a;
+      }
+      .tag-warning {
+        background: #fffbe6;
+        color: #faad14;
+      }
+      .tag-default {
+        background: #f5f5f5;
+        color: #666;
+      }
+      .tag-error {
+        background: #fff1f0;
+        color: #ff4d4f;
+      }
+      .btn {
+        padding: 6px 16px;
+        border: 1px solid #d9d9d9;
+        border-radius: 6px;
+        background: white;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.2s;
+      }
+      .btn:hover {
+        border-color: #c41e3a;
+        color: #c41e3a;
+      }
+      .btn-primary {
+        background: #c41e3a;
+        color: white;
+        border-color: #c41e3a;
+      }
+      .btn-primary:hover {
+        background: #a01830;
+        color: white;
+      }
+      .btn-sm {
+        padding: 4px 12px;
+        font-size: 12px;
+      }
+      .btn-link {
+        background: none;
+        border: none;
+        color: #c41e3a;
+        cursor: pointer;
+        padding: 0;
+      }
+      .toolbar {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .toolbar .spacer {
+        flex: 1;
+      }
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+      .modal {
+        background: white;
+        border-radius: 8px;
+        width: 520px;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+      .modal-header {
+        padding: 16px 24px;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 16px;
+        font-weight: 600;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .modal-body {
+        padding: 24px;
+      }
+      .modal-footer {
+        padding: 16px 24px;
+        border-top: 1px solid #f0f0f0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+      }
+      .form-item {
+        margin-bottom: 16px;
+      }
+      .form-item label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+        color: #333;
+      }
+      .form-item label .required {
+        color: #ff4d4f;
+        margin-right: 4px;
+      }
+      .form-item input,
+      .form-item select,
+      .form-item textarea {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #d9d9d9;
+        border-radius: 6px;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .form-item input:focus,
+      .form-item select:focus,
+      .form-item textarea:focus {
+        border-color: #c41e3a;
+        box-shadow: 0 0 0 2px rgba(196, 30, 58, 0.1);
+      }
+      .form-item textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .close-btn {
+        cursor: pointer;
+        color: #999;
+        font-size: 20px;
+        background: none;
+        border: none;
+      }
+      .empty {
+        text-align: center;
+        padding: 48px;
+        color: #999;
+      }
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #c41e3a;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .checkin-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+      }
+      .dot-green {
+        background: #52c41a;
+      }
+      .dot-gray {
+        background: #bfbfbf;
+      }
+      .dot-red {
+        background: #ff4d4f;
+      }
+      .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .detail-item .label {
+        font-size: 13px;
+        color: #999;
+        margin-bottom: 4px;
+      }
+      .detail-item .value {
+        font-size: 14px;
+        color: #333;
+      }
+      .tabs {
+        display: flex;
+        gap: 24px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #f0f0f0;
+      }
+      .tab {
+        padding: 12px 0;
+        cursor: pointer;
+        color: #666;
+        border-bottom: 2px solid transparent;
+        font-size: 14px;
+      }
+      .tab.active {
+        color: #c41e3a;
+        border-bottom-color: #c41e3a;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/dayjs@1.11.10/dayjs.min.js"></script>
+    <script src="https://unpkg.com/antd@5.12.0/dist/antd.min.js"></script>
+    <script src="https://unpkg.com/@ant-design/charts@1.4.2/dist/charts.min.js"></script>
+    <script>
+      const { useState, useEffect } = React;
+      const { message, Modal, Select, Table, Space, Button, InputNumber } =
+        antd;
+
+      const API = "/api";
+
+      const categoryMap = {
+        party_activity: {
+          label: "党员活动",
+          tagClass: "tag-party",
+          barClass: "bar-party",
+        },
+        skill_competition: {
+          label: "技能比武",
+          tagClass: "tag-skill",
+          barClass: "bar-skill",
+        },
+        warm_visit: {
+          label: "暖心慰问",
+          tagClass: "tag-warm",
+          barClass: "bar-warm",
+        },
+        volunteer_service: {
+          label: "志愿服务",
+          tagClass: "tag-volunteer",
+          barClass: "bar-volunteer",
+        },
+      };
+
+      const statusMap = {
+        upcoming: { label: "未开始", tagClass: "tag-default" },
+        ongoing: { label: "进行中", tagClass: "tag-warning" },
+        completed: { label: "已结束", tagClass: "tag-success" },
+        cancelled: { label: "已取消", tagClass: "tag-error" },
+      };
+
+      function App() {
+        const [activeMenu, setActiveMenu] = useState("dashboard");
+
+        const menuItems = [
+          { key: "dashboard", label: "数据概览", icon: "📊" },
+          { key: "activities", label: "活动管理", icon: "📅" },
+          { key: "registrations", label: "报名管理", icon: "📝" },
+          { key: "checkin", label: "签到管理", icon: "✅" },
+          { key: "users", label: "用户管理", icon: "👥" },
+        ];
+
+        return React.createElement(
+          "div",
+          null,
+          React.createElement(
+            "div",
+            { className: "header" },
+            React.createElement(
+              "h1",
+              null,
+              "🏠 瑞净人家",
+              React.createElement(
+                "span",
+                { className: "badge" },
+                "党建品牌管理系统",
+              ),
+            ),
+            React.createElement(
+              "div",
+              { className: "user-info" },
+              React.createElement("div", { className: "avatar" }, "管"),
+              React.createElement("span", null, "管理员"),
+            ),
+          ),
+          React.createElement(
+            "div",
+            { className: "layout" },
+            React.createElement(
+              "div",
+              { className: "sidebar" },
+              menuItems.map((item) =>
+                React.createElement(
+                  "div",
+                  {
+                    key: item.key,
+                    className: `menu-item ${activeMenu === item.key ? "active" : ""}`,
+                    onClick: () => setActiveMenu(item.key),
+                  },
+                  item.icon,
+                  item.label,
+                ),
+              ),
+            ),
+            React.createElement(
+              "div",
+              { className: "content" },
+              activeMenu === "dashboard" && React.createElement(DashboardPage),
+              activeMenu === "activities" &&
+                React.createElement(ActivitiesPage),
+              activeMenu === "registrations" &&
+                React.createElement(RegistrationsPage),
+              activeMenu === "checkin" && React.createElement(CheckinPage),
+              activeMenu === "users" && React.createElement(UsersPage),
+            ),
+          ),
+        );
+      }
+
+      function DashboardPage() {
+        const [stats, setStats] = useState(null);
+
+        useEffect(() => {
+          fetch(`${API}/statistics`)
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) setStats(data.data);
+            });
+        }, []);
+
+        if (!stats) return React.createElement("div", null, "加载中...");
+
+        const maxCount = Math.max(...stats.byCategory.map((c) => c.count), 1);
+
+        return React.createElement(
+          "div",
+          null,
+          React.createElement(
+            "div",
+            { className: "page-header" },
+            React.createElement("h2", null, "数据概览"),
+            React.createElement("p", null, "实时统计党建活动运营数据"),
+          ),
+          React.createElement(
+            "div",
+            { className: "stat-cards" },
+            React.createElement(
+              "div",
+              { className: "stat-card" },
+              React.createElement("div", { className: "label" }, "总活动场次"),
+              React.createElement(
+                "div",
+                { className: "value" },
+                stats.totalActivities,
+              ),
+              React.createElement("div", { className: "trend" }, "↑ 累计举办"),
+            ),
+            React.createElement(
+              "div",
+              { className: "stat-card" },
+              React.createElement(
+                "div",
+                { className: "label" },
+                "累计参与人次",
+              ),
+              React.createElement(
+                "div",
+                { className: "value" },
+                stats.totalRegistrations,
+              ),
+              React.createElement("div", { className: "trend" }, "↑ 报名人数"),
+            ),
+            React.createElement(
+              "div",
+              { className: "stat-card" },
+              React.createElement(
+                "div",
+                { className: "label" },
+                "志愿服务总时长",
+              ),
+              React.createElement(
+                "div",
+                { className: "value" },
+                stats.totalVolunteerHours + "h",
+              ),
+              React.createElement("div", { className: "trend" }, "↑ 累计时长"),
+            ),
+            React.createElement(
+              "div",
+              { className: "stat-card" },
+              React.createElement("div", { className: "label" }, "人均参与度"),
+              React.createElement(
+                "div",
+                { className: "value" },
+                stats.avgParticipation + "场",
+              ),
+              React.createElement("div", { className: "trend" }, "↑ 人均参与"),
+            ),
+          ),
+          React.createElement(
+            "div",
+            {
+              style: {
+                display: "grid",
+                gridTemplateColumns: "2fr 1fr",
+                gap: 16,
+              },
+            },
+            React.createElement(
+              "div",
+              { className: "card" },
+              React.createElement(
+                "div",
+                { className: "card-title" },
+                "活动分类统计",
+              ),
+              React.createElement(
+                "div",
+                { className: "category-chart" },
+                React.createElement(
+                  "div",
+                  { className: "category-bar" },
+                  stats.byCategory.map((cat) => {
+                    const info = categoryMap[cat.category] || {
+                      label: cat.category,
+                      barClass: "bar-default",
+                    };
+                    return React.createElement(
+                      "div",
+                      { key: cat.category, className: "bar-item" },
+                      React.createElement(
+                        "div",
+                        { className: "label" },
+                        React.createElement("span", null, info.label),
+                        React.createElement("span", null, cat.count + " 场"),
+                      ),
+                      React.createElement(
+                        "div",
+                        { className: "bar" },
+                        React.createElement("div", {
+                          className: `bar-fill ${info.barClass}`,
+                          style: { width: (cat.count / maxCount) * 100 + "%" },
+                        }),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ),
+            React.createElement(
+              "div",
+              { className: "card" },
+              React.createElement(
+                "div",
+                { className: "card-title" },
+                "快速操作",
+              ),
+              React.createElement(
+                "div",
+                {
+                  style: { display: "flex", flexDirection: "column", gap: 12 },
+                },
+                React.createElement(
+                  "button",
+                  {
+                    className: "btn btn-primary",
+                    style: { width: "100%" },
+                    onClick: () => (window.location.hash = "#activities"),
+                  },
+                  "+ 发布新活动",
+                ),
+                React.createElement(
+                  "button",
+                  { className: "btn", style: { width: "100%" } },
+                  "📥 导出数据",
+                ),
+                React.createElement(
+                  "button",
+                  { className: "btn", style: { width: "100%" } },
+                  "👥 用户列表",
+                ),
+              ),
+            ),
+          ),
+          React.createElement(
+            "div",
+            { className: "card" },
+            React.createElement("div", { className: "card-title" }, "近期活动"),
+            React.createElement(
+              "table",
+              null,
+              React.createElement(
+                "thead",
+                null,
+                React.createElement(
+                  "tr",
+                  null,
+                  React.createElement("th", null, "活动名称"),
+                  React.createElement("th", null, "类型"),
+                  React.createElement("th", null, "时间"),
+                  React.createElement("th", null, "地点"),
+                  React.createElement("th", null, "名额"),
+                  React.createElement("th", null, "已报名"),
+                  React.createElement("th", null, "状态"),
+                  React.createElement("th", null, "操作"),
+                ),
+              ),
+              React.createElement(
+                "tbody",
+                null,
+                stats.recentActivities
+                  ? stats.recentActivities.map((act) =>
+                      ActivityRow({ activity: act }),
+                    )
+                  : React.createElement(
+                      "tr",
+                      null,
+                      React.createElement(
+                        "td",
+                        { colSpan: 8, className: "empty" },
+                        "暂无数据",
+                      ),
+                    ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      function ActivityRow({ activity }) {
+        const catInfo = categoryMap[activity.category] || {};
+        const statusInfo = statusMap[activity.status] || {};
+        return React.createElement(
+          "tr",
+          { key: activity.id },
+          React.createElement("td", null, activity.title),
+          React.createElement(
+            "td",
+            null,
+            React.createElement(
+              "span",
+              { className: `tag ${catInfo.tagClass}` },
+              catInfo.label,
+            ),
+          ),
+          React.createElement(
+            "td",
+            null,
+            dayjs(activity.startTime).format("MM-DD HH:mm"),
+          ),
+          React.createElement("td", null, activity.location),
+          React.createElement("td", null, activity.quota),
+          React.createElement("td", null, activity.registeredCount || 0),
+          React.createElement(
+            "td",
+            null,
+            React.createElement(
+              "span",
+              { className: `tag ${statusInfo.tagClass}` },
+              statusInfo.label,
+            ),
+          ),
+          React.createElement(
+            "td",
+            null,
+            React.createElement("button", { className: "btn-link" }, "查看"),
+          ),
+        );
+      }
+
+      function ActivitiesPage() {
+        const [activities, setActivities] = useState([]);
+        const [total, setTotal] = useState(0);
+        const [page, setPage] = useState(1);
+        const [category, setCategory] = useState("all");
+        const [status, setStatus] = useState("all");
+        const [modalVisible, setModalVisible] = useState(false);
+        const [editingActivity, setEditingActivity] = useState(null);
+        const [formData, setFormData] = useState({
+          title: "",
+          category: "party_activity",
+          description: "",
+          location: "",
+          startTime: "",
+          endTime: "",
+          quota: 20,
+          targetAudience: "",
+          serviceHours: 0,
+          status: "upcoming",
+        });
+
+        const loadData = () => {
+          fetch(
+            `${API}/activities?page=${page}&pageSize=10&category=${category}&status=${status}`,
+          )
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) {
+                setActivities(data.data.list);
+                setTotal(data.data.total);
+              }
+            });
+        };
+
+        useEffect(() => {
+          loadData();
+        }, [page, category, status]);
+
+        const handleSubmit = () => {
+          const url = editingActivity
+            ? `${API}/activities/${editingActivity.id}`
+            : `${API}/activities`;
+          const method = editingActivity ? "PUT" : "POST";
+
+          fetch(url, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formData),
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) {
+                message.success(editingActivity ? "更新成功" : "创建成功");
+                setModalVisible(false);
+                loadData();
+              } else {
+                message.error(data.message || "操作失败");
+              }
+            });
+        };
+
+        const handleDelete = (id) => {
+          Modal.confirm({
+            title: "确认删除",
+            content: "删除后无法恢复，确定要删除这个活动吗？",
+            onOk: () => {
+              fetch(`${API}/activities/${id}`, { method: "DELETE" })
+                .then((res) => res.json())
+                .then((data) => {
+                  if (data.success) {
+                    message.success("删除成功");
+                    loadData();
+                  }
+                });
+            },
+          });
+        };
+
+        const openCreateModal = () => {
+          setEditingActivity(null);
+          setFormData({
+            title: "",
+            category: "party_activity",
+            description: "",
+            location: "",
+            startTime: dayjs().add(1, "day").format("YYYY-MM-DDTHH:mm"),
+            endTime: dayjs()
+              .add(1, "day")
+              .add(2, "hour")
+              .format("YYYY-MM-DDTHH:mm"),
+            quota: 20,
+            targetAudience: "",
+            serviceHours: 0,
+            status: "upcoming",
+          });
+          setModalVisible(true);
+        };
+
+        const openEditModal = (activity) => {
+          setEditingActivity(activity);
+          setFormData({
+            ...activity,
+            startTime: dayjs(activity.startTime).format("YYYY-MM-DDTHH:mm"),
+            endTime: dayjs(activity.endTime).format("YYYY-MM-DDTHH:mm"),
+          });
+          setModalVisible(true);
+        };
+
+        return React.createElement(
+          "div",
+          null,
+          React.createElement(
+            "div",
+            { className: "page-header" },
+            React.createElement("h2", null, "活动管理"),
+            React.createElement("p", null, "管理党建活动的发布、编辑和删除"),
+          ),
+          React.createElement(
+            "div",
+            { className: "toolbar" },
+            React.createElement(
+              "select",
+              {
+                className: "btn",
+                value: category,
+                onChange: (e) => {
+                  setCategory(e.target.value);
+                  setPage(1);
+                },
+              },
+              React.createElement("option", { value: "all" }, "全部类型"),
+              React.createElement(
+                "option",
+                { value: "party_activity" },
+                "党员活动",
+              ),
+              React.createElement(
+                "option",
+                { value: "skill_competition" },
+                "技能比武",
+              ),
+              React.createElement(
+                "option",
+                { value: "warm_visit" },
+                "暖心慰问",
+              ),
+              React.createElement(
+                "option",
+                { value: "volunteer_service" },
+                "志愿服务",
+              ),
+            ),
+            React.createElement(
+              "select",
+              {
+                className: "btn",
+                value: status,
+                onChange: (e) => {
+                  setStatus(e.target.value);
+                  setPage(1);
+                },
+              },
+              React.createElement("option", { value: "all" }, "全部状态"),
+              React.createElement("option", { value: "upcoming" }, "未开始"),
+              React.createElement("option", { value: "ongoing" }, "进行中"),
+              React.createElement("option", { value: "completed" }, "已结束"),
+            ),
+            React.createElement("div", { className: "spacer" }),
+            React.createElement(
+              "button",
+              { className: "btn btn-primary", onClick: openCreateModal },
+              "+ 发布活动",
+            ),
+          ),
+          React.createElement(
+            "div",
+            { className: "card" },
+            React.createElement(
+              "table",
+              null,
+              React.createElement(
+                "thead",
+                null,
+                React.createElement(
+                  "tr",
+                  null,
+                  React.createElement("th", null, "活动名称"),
+                  React.createElement("th", null, "类型"),
+                  React.createElement("th", null, "开始时间"),
+                  React.createElement("th", null, "地点"),
+                  React.createElement("th", null, "名额"),
+                  React.createElement("th", null, "报名/候补"),
+                  React.createElement("th", null, "状态"),
+                  React.createElement("th", null, "操作"),
+                ),
+              ),
+              React.createElement(
+                "tbody",
+                null,
+                activities.map((act) => {
+                  const catInfo = categoryMap[act.category] || {};
+                  const statusInfo = statusMap[act.status] || {};
+                  return React.createElement(
+                    "tr",
+                    { key: act.id },
+                    React.createElement("td", null, act.title),
+                    React.createElement(
+                      "td",
+                      null,
+                      React.createElement(
+                        "span",
+                        { className: `tag ${catInfo.tagClass}` },
+                        catInfo.label,
+                      ),
+                    ),
+                    React.createElement(
+                      "td",
+                      null,
+                      dayjs(act.startTime).format("YYYY-MM-DD HH:mm"),
+                    ),
+                    React.createElement("td", null, act.location),
+                    React.createElement("td", null, act.quota + "人"),
+                    React.createElement(
+                      "td",
+                      null,
+                      act.registeredCount + "/" + act.quota,
+                      act.waitlistCount > 0 &&
+                        React.createElement(
+                          "span",
+                          { style: { color: "#faad14", marginLeft: 8 } },
+                          `(候补${act.waitlistCount})`,
+                        ),
+                    ),
+                    React.createElement(
+                      "td",
+                      null,
+                      React.createElement(
+                        "span",
+                        { className: `tag ${statusInfo.tagClass}` },
+                        statusInfo.label,
+                      ),
+                    ),
+                    React.createElement(
+                      "td",
+                      null,
+                      React.createElement(
+                        Space,
+                        { size: 8 },
+                        React.createElement(
+                          "button",
+                          {
+                            className: "btn-link",
+                            onClick: () => openEditModal(act),
+                          },
+                          "编辑",
+                        ),
+                        React.createElement(
+                          "button",
+                          {
+                            className: "btn-link",
+                            style: { color: "#ff4d4f" },
+                            onClick: () => handleDelete(act.id),
+                          },
+                          "删除",
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+            React.createElement(
+              "div",
+              { style: { marginTop: 16, textAlign: "right" } },
+              `共 ${total} 条  `,
+              React.createElement(
+                "button",
+                {
+                  className: "btn btn-sm",
+                  disabled: page <= 1,
+                  onClick: () => setPage((p) => Math.max(1, p - 1)),
+                },
+                "上一页",
+              ),
+              ` 第 ${page} 页 `,
+              React.createElement(
+                "button",
+                {
+                  className: "btn btn-sm",
+                  disabled: page * 10 >= total,
+                  onClick: () => setPage((p) => p + 1),
+                },
+                "下一页",
+              ),
+            ),
+          ),
+          modalVisible &&
+            React.createElement(
+              "div",
+              {
+                className: "modal-overlay",
+                onClick: () => setModalVisible(false),
+              },
+              React.createElement(
+                "div",
+                { className: "modal", onClick: (e) => e.stopPropagation() },
+                React.createElement(
+                  "div",
+                  { className: "modal-header" },
+                  editingActivity ? "编辑活动" : "发布新活动",
+                  React.createElement(
+                    "button",
+                    {
+                      className: "close-btn",
+                      onClick: () => setModalVisible(false),
+                    },
+                    "×",
+                  ),
+                ),
+                React.createElement(
+                  "div",
+                  { className: "modal-body" },
+                  React.createElement(
+                    "div",
+                    { className: "form-item" },
+                    React.createElement(
+                      "label",
+                      null,
+                      React.createElement(
+                        "span",
+                        { className: "required" },
+                        "*",
+                      ),
+                      "活动名称",
+                    ),
+                    React.createElement("input", {
+                      value: formData.title,
+                      onChange: (e) =>
+                        setFormData({ ...formData, title: e.target.value }),
+                      placeholder: "请输入活动名称",
+                    }),
+                  ),
+                  React.createElement(
+                    "div",
+                    { className: "form-row" },
+                    React.createElement(
+                      "div",
+                      { className: "form-item" },
+                      React.createElement(
+                        "label",
+                        null,
+                        React.createElement(
+                          "span",
+                          { className: "required" },
+                          "*",
+                        ),
+                        "活动类型",
+                      ),
+                      React.createElement(
+                        "select",
+                        {
+                          value: formData.category,
+                          onChange: (e) =>
+                            setFormData({
+                              ...formData,
+                              category: e.target.value,
+                            }),
+                        },
+                        React.createElement(
+                          "option",
+                          { value: "party_activity" },
+                          "党员活动",
+                        ),
+                        React.createElement(
+                          "option",
+                          { value: "skill_competition" },
+                          "技能比武",
+                        ),
+                        React.createElement(
+                          "option",
+                          { value: "warm_visit" },
+                          "暖心慰问",
+                        ),
+                        React.createElement(
+                          "option",
+                          { value: "volunteer_service" },
+                          "志愿服务",
+                        ),
+                      ),
+                    ),
+                    React.createElement(
+                      "div",
+                      { className: "form-item" },
+                      React.createElement(
+                        "label",
+                        null,
+                        React.createElement(
+                          "span",
+                          { className: "required" },
+                          "*",
+                        ),
+                        "活动状态",
+                      ),
+                      React.createElement(
+                        "select",
+                        {
+                          value: formData.status,
+                          onChange: (e) =>
+                            setFormData({
+                              ...formData,
+                              status: e.target.value,
+                            }),
+                        },
+                        React.createElement(
+                          "option",
+                          { value: "upcoming" },
+                          "未开始",
+                        ),
+                        React.createElement(
+                          "option",
+                          { value: "ongoing" },
+                          "进行中",
+                        ),
+                        React.createElement(
+                          "option",
+                          { value: "completed" },
+                          "已结束",
+                        ),
+                      ),
+                    ),
+                  ),
+                  React.createElement(
+                    "div",
+                    { className: "form-item" },
+                    React.createElement(
+                      "label",
+                      null,
+                      React.createElement(
+                        "span",
+                        { className: "required" },
+                        "*",
+                      ),
+                      "活动地点",
+                    ),
+                    React.createElement("input", {
+                      value: formData.location,
+                      onChange: (e) =>
+                        setFormData({ ...formData, location: e.target.value }),
+                      placeholder: "请输入活动地点",
+                    }),
+                  ),
+                  React.createElement(
+                    "div",
+                    { className: "form-row" },
+                    React.createElement(
+                      "div",
+                      { className: "form-item" },
+                      React.createElement(
+                        "label",
+                        null,
+                        React.createElement(
+                          "span",
+                          { className: "required" },
+                          "*",
+                        ),
+                        "开始时间",
+                      ),
+                      React.createElement("input", {
+                        type: "datetime-local",
+                        value: formData.startTime,
+                        onChange: (e) =>
+                          setFormData({
+                            ...formData,
+                            startTime: e.target.value,
+                          }),
+                      }),
+                    ),
+                    React.createElement(
+                      "div",
+                      { className: "form-item" },
+                      React.createElement(
+                        "label",
+                        null,
+                        React.createElement(
+                          "span",
+                          { className: "required" },
+                          "*",
+                        ),
+                        "结束时间",
+                      ),
+                      React.createElement("input", {
+                        type: "datetime-local",
+                        value: formData.endTime,
+                        onChange: (e) =>
+                          setFormData({ ...formData, endTime: e.target.value }),
+                      }),
+                    ),
+                  ),
+                  React.createElement(
+                    "div",
+                    { className: "form-row" },
+                    React.createElement(
+                      "div",
+                      { className: "form-item" },
+                      React.createElement(
+                        "label",
+                        null,
+                        React.createElement(
+                          "span",
+                          { className: "required" },
+                          "*",
+                        ),
+                        "名额数量",
+                      ),
+                      React.createElement("input", {
+                        type: "number",
+                        value: formData.quota,
+                        onChange: (e) =>
+                          setFormData({
+                            ...formData,
+                            quota: Number(e.target.value),
+                          }),
+                        min: 1,
+                      }),
+                    ),
+                    React.createElement(
+                      "div",
+                      { className: "form-item" },
+                      React.createElement("label", null, "服务时长(小时)"),
+                      React.createElement("input", {
+                        type: "number",
+                        value: formData.serviceHours,
+                        onChange: (e) =>
+                          setFormData({
+                            ...formData,
+                            serviceHours: Number(e.target.value),
+                          }),
+                        min: 0,
+                        step: 0.5,
+                        placeholder: "志愿服务类活动可设置",
+                      }),
+                    ),
+                  ),
+                  React.createElement(
+                    "div",
+                    { className: "form-item" },
+                    React.createElement("label", null, "面向人群"),
+                    React.createElement("input", {
+                      value: formData.targetAudience,
+                      onChange: (e) =>
+                        setFormData({
+                          ...formData,
+                          targetAudience: e.target.value,
+                        }),
+                      placeholder: "如：全体党员、全体家政人员等",
+                    }),
+                  ),
+                  React.createElement(
+                    "div",
+                    { className: "form-item" },
+                    React.createElement("label", null, "活动描述"),
+                    React.createElement("textarea", {
+                      value: formData.description,
+                      onChange: (e) =>
+                        setFormData({
+                          ...formData,
+                          description: e.target.value,
+                        }),
+                      placeholder: "请输入活动详细描述",
+                    }),
+                  ),
+                ),
+                React.createElement(
+                  "div",
+                  { className: "modal-footer" },
+                  React.createElement(
+                    "button",
+                    { className: "btn", onClick: () => setModalVisible(false) },
+                    "取消",
+                  ),
+                  React.createElement(
+                    "button",
+                    { className: "btn btn-primary", onClick: handleSubmit },
+                    editingActivity ? "保存修改" : "发布活动",
+                  ),
+                ),
+              ),
+            ),
+        );
+      }
+
+      function RegistrationsPage() {
+        const [activities, setActivities] = useState([]);
+        const [selectedActivity, setSelectedActivity] = useState(null);
+        const [registrations, setRegistrations] = useState([]);
+        const [filterStatus, setFilterStatus] = useState("all");
+
+        useEffect(() => {
+          fetch(`${API}/activities?pageSize=50`)
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) {
+                setActivities(data.data.list);
+              }
+            });
+        }, []);
+
+        useEffect(() => {
+          if (selectedActivity) {
+            fetch(
+              `${API}/registrations/activity/${selectedActivity}?status=${filterStatus}`,
+            )
+              .then((res) => res.json())
+              .then((data) => {
+                if (data.success) setRegistrations(data.data);
+              });
+          }
+        }, [selectedActivity, filterStatus]);
+
+        return React.createElement(
+          "div",
+          null,
+          React.createElement(
+            "div",
+            { className: "page-header" },
+            React.createElement("h2", null, "报名管理"),
+            React.createElement("p", null, "查看和管理各活动的报名情况"),
+          ),
+          React.createElement(
+            "div",
+            {
+              style: {
+                display: "grid",
+                gridTemplateColumns: "280px 1fr",
+                gap: 16,
+              },
+            },
+            React.createElement(
+              "div",
+              { className: "card" },
+              React.createElement(
+                "div",
+                { className: "card-title" },
+                "活动列表",
+              ),
+              React.createElement(
+                "div",
+                null,
+                activities.map((act) =>
+                  React.createElement(
+                    "div",
+                    {
+                      key: act.id,
+                      style: {
+                        padding: "12px",
+                        borderRadius: "6px",
+                        cursor: "pointer",
+                        marginBottom: "8px",
+                        background:
+                          selectedActivity === act.id ? "#fff1f0" : "white",
+                        border:
+                          selectedActivity === act.id
+                            ? "1px solid #ffccc7"
+                            : "1px solid #f0f0f0",
+                      },
+                      onClick: () => setSelectedActivity(act.id),
+                    },
+                    React.createElement(
+                      "div",
+                      {
+                        style: {
+                          fontWeight: 500,
+                          fontSize: "14px",
+                          marginBottom: 4,
+                        },
+                      },
+                      act.title,
+                    ),
+                    React.createElement(
+                      "div",
+                      { style: { fontSize: "12px", color: "#999" } },
+                      dayjs(act.startTime).format("MM-DD HH:mm"),
+                      " · ",
+                      act.registeredCount + "/" + act.quota + "人",
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            React.createElement(
+              "div",
+              { className: "card" },
+              React.createElement(
+                "div",
+                { className: "card-title" },
+                selectedActivity ? "报名人员名单" : "请选择活动",
+                selectedActivity &&
+                  React.createElement(
+                    "div",
+                    null,
+                    React.createElement(
+                      "select",
+                      {
+                        className: "btn btn-sm",
+                        value: filterStatus,
+                        onChange: (e) => setFilterStatus(e.target.value),
+                      },
+                      React.createElement("option", { value: "all" }, "全部"),
+                      React.createElement(
+                        "option",
+                        { value: "registered" },
+                        "正式报名",
+                      ),
+                      React.createElement(
+                        "option",
+                        { value: "waitlist" },
+                        "候补",
+                      ),
+                    ),
+                  ),
+              ),
+              selectedActivity
+                ? registrations.length > 0
+                  ? React.createElement(
+                      "table",
+                      null,
+                      React.createElement(
+                        "thead",
+                        null,
+                        React.createElement(
+                          "tr",
+                          null,
+                          React.createElement("th", null, "姓名"),
+                          React.createElement("th", null, "手机号"),
+                          React.createElement("th", null, "党员"),
+                          React.createElement("th", null, "报名状态"),
+                          React.createElement("th", null, "报名时间"),
+                          React.createElement("th", null, "签到状态"),
+                        ),
+                      ),
+                      React.createElement(
+                        "tbody",
+                        null,
+                        registrations.map((reg) =>
+                          React.createElement(
+                            "tr",
+                            { key: reg.id },
+                            React.createElement(
+                              "td",
+                              null,
+                              React.createElement(
+                                "div",
+                                {
+                                  style: {
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                  },
+                                },
+                                React.createElement(
+                                  "div",
+                                  { className: "avatar" },
+                                  reg.name[0],
+                                ),
+                                reg.name,
+                              ),
+                            ),
+                            React.createElement("td", null, reg.phone),
+                            React.createElement(
+                              "td",
+                              null,
+                              reg.isPartyMember
+                                ? React.createElement(
+                                    "span",
+                                    { className: "tag tag-party" },
+                                    "党员",
+                                  )
+                                : React.createElement(
+                                    "span",
+                                    { className: "tag tag-default" },
+                                    "群众",
+                                  ),
+                            ),
+                            React.createElement(
+                              "td",
+                              null,
+                              reg.status === "registered"
+                                ? React.createElement(
+                                    "span",
+                                    { className: "tag tag-success" },
+                                    "正式",
+                                  )
+                                : React.createElement(
+                                    "span",
+                                    { className: "tag tag-warning" },
+                                    "候补" +
+                                      (reg.waitlistOrder
+                                        ? "第" + reg.waitlistOrder + "位"
+                                        : ""),
+                                  ),
+                            ),
+                            React.createElement(
+                              "td",
+                              null,
+                              dayjs(reg.registeredAt).format("MM-DD HH:mm"),
+                            ),
+                            React.createElement(
+                              "td",
+                              null,
+                              reg.checkinStatus === "checked_in"
+                                ? React.createElement(
+                                    "span",
+                                    { className: "checkin-status" },
+                                    React.createElement("span", {
+                                      className: "dot dot-green",
+                                    }),
+                                    "已签到",
+                                  )
+                                : reg.checkinStatus === "absent"
+                                  ? React.createElement(
+                                      "span",
+                                      { className: "checkin-status" },
+                                      React.createElement("span", {
+                                        className: "dot dot-red",
+                                      }),
+                                      "缺席",
+                                    )
+                                  : React.createElement(
+                                      "span",
+                                      { className: "checkin-status" },
+                                      React.createElement("span", {
+                                        className: "dot dot-gray",
+                                      }),
+                                      "待签到",
+                                    ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  : React.createElement(
+                      "div",
+                      { className: "empty" },
+                      "暂无报名记录",
+                    )
+                : React.createElement(
+                    "div",
+                    { className: "empty" },
+                    "← 请从左侧选择活动",
+                  ),
+            ),
+          ),
+        );
+      }
+
+      function CheckinPage() {
+        const [activities, setActivities] = useState([]);
+        const [selectedActivity, setSelectedActivity] = useState(null);
+        const [checkinRecords, setCheckinRecords] = useState([]);
+
+        useEffect(() => {
+          fetch(`${API}/activities?pageSize=50&status=ongoing`)
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) {
+                setActivities(data.data.list);
+              }
+            });
+        }, []);
+
+        useEffect(() => {
+          if (selectedActivity) {
+            fetch(`${API}/checkin/activity/${selectedActivity}`)
+              .then((res) => res.json())
+              .then((data) => {
+                if (data.success) setCheckinRecords(data.data);
+              });
+          }
+        }, [selectedActivity]);
+
+        const handleCheckin = (userId) => {
+          fetch(`${API}/checkin`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ activityId: selectedActivity, userId }),
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) {
+                message.success("签到成功");
+                fetch(`${API}/checkin/activity/${selectedActivity}`)
+                  .then((res) => res.json())
+                  .then((data) => {
+                    if (data.success) setCheckinRecords(data.data);
+                  });
+              }
+            });
+        };
+
+        const checkedInCount = checkinRecords.filter(
+          (r) => r.status === "checked_in",
+        ).length;
+        const totalCount = checkinRecords.filter(
+          (r) => r.registrationStatus === "registered",
+        ).length;
+
+        return React.createElement(
+          "div",
+          null,
+          React.createElement(
+            "div",
+            { className: "page-header" },
+            React.createElement("h2", null, "签到管理"),
+            React.createElement("p", null, "管理活动签到和服务时长记录"),
+          ),
+          React.createElement(
+            "div",
+            {
+              style: {
+                display: "grid",
+                gridTemplateColumns: "280px 1fr",
+                gap: 16,
+              },
+            },
+            React.createElement(
+              "div",
+              { className: "card" },
+              React.createElement(
+                "div",
+                { className: "card-title" },
+                "进行中活动",
+              ),
+              activities.length > 0
+                ? React.createElement(
+                    "div",
+                    null,
+                    activities.map((act) =>
+                      React.createElement(
+                        "div",
+                        {
+                          key: act.id,
+                          style: {
+                            padding: "12px",
+                            borderRadius: "6px",
+                            cursor: "pointer",
+                            marginBottom: "8px",
+                            background:
+                              selectedActivity === act.id ? "#fff1f0" : "white",
+                            border:
+                              selectedActivity === act.id
+                                ? "1px solid #ffccc7"
+                                : "1px solid #f0f0f0",
+                          },
+                          onClick: () => setSelectedActivity(act.id),
+                        },
+                        React.createElement(
+                          "div",
+                          {
+                            style: {
+                              fontWeight: 500,
+                              fontSize: "14px",
+                              marginBottom: 4,
+                            },
+                          },
+                          act.title,
+                        ),
+                        React.createElement(
+                          "div",
+                          { style: { fontSize: "12px", color: "#999" } },
+                          act.location,
+                          " · ",
+                          act.registeredCount + "人报名",
+                        ),
+                      ),
+                    ),
+                  )
+                : React.createElement(
+                    "div",
+                    { className: "empty" },
+                    "暂无进行中的活动",
+                  ),
+            ),
+            React.createElement(
+              "div",
+              { className: "card" },
+              React.createElement(
+                "div",
+                { className: "card-title" },
+                selectedActivity ? "签到名单" : "请选择活动",
+                selectedActivity &&
+                  React.createElement(
+                    "span",
+                    {
+                      style: {
+                        fontSize: "14px",
+                        color: "#666",
+                        fontWeight: "normal",
+                      },
+                    },
+                    `已签到 ${checkedInCount}/${totalCount} 人`,
+                  ),
+              ),
+              selectedActivity
+                ? checkinRecords.length > 0
+                  ? React.createElement(
+                      "table",
+                      null,
+                      React.createElement(
+                        "thead",
+                        null,
+                        React.createElement(
+                          "tr",
+                          null,
+                          React.createElement("th", null, "姓名"),
+                          React.createElement("th", null, "手机号"),
+                          React.createElement("th", null, "签到状态"),
+                          React.createElement("th", null, "签到时间"),
+                          React.createElement("th", null, "服务时长"),
+                          React.createElement("th", null, "操作"),
+                        ),
+                      ),
+                      React.createElement(
+                        "tbody",
+                        null,
+                        checkinRecords.map((record) =>
+                          React.createElement(
+                            "tr",
+                            { key: record.id },
+                            React.createElement(
+                              "td",
+                              null,
+                              React.createElement(
+                                "div",
+                                {
+                                  style: {
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                  },
+                                },
+                                React.createElement(
+                                  "div",
+                                  { className: "avatar" },
+                                  record.name[0],
+                                ),
+                                record.name,
+                              ),
+                            ),
+                            React.createElement("td", null, record.phone),
+                            React.createElement(
+                              "td",
+                              null,
+                              record.status === "checked_in"
+                                ? React.createElement(
+                                    "span",
+                                    { className: "checkin-status" },
+                                    React.createElement("span", {
+                                      className: "dot dot-green",
+                                    }),
+                                    "已签到",
+                                  )
+                                : record.status === "absent"
+                                  ? React.createElement(
+                                      "span",
+                                      { className: "checkin-status" },
+                                      React.createElement("span", {
+                                        className: "dot dot-red",
+                                      }),
+                                      "缺席",
+                                    )
+                                  : React.createElement(
+                                      "span",
+                                      { className: "checkin-status" },
+                                      React.createElement("span", {
+                                        className: "dot dot-gray",
+                                      }),
+                                      "待签到",
+                                    ),
+                            ),
+                            React.createElement(
+                              "td",
+                              null,
+                              record.checkinTime
+                                ? dayjs(record.checkinTime).format("HH:mm:ss")
+                                : "-",
+                            ),
+                            React.createElement(
+                              "td",
+                              null,
+                              record.serviceHours
+                                ? record.serviceHours + "h"
+                                : "-",
+                            ),
+                            React.createElement(
+                              "td",
+                              null,
+                              record.status === "pending" &&
+                                React.createElement(
+                                  Space,
+                                  { size: 8 },
+                                  React.createElement(
+                                    "button",
+                                    {
+                                      className: "btn btn-primary btn-sm",
+                                      onClick: () =>
+                                        handleCheckin(record.userId),
+                                    },
+                                    "签到",
+                                  ),
+                                ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  : React.createElement(
+                      "div",
+                      { className: "empty" },
+                      "暂无签到记录",
+                    )
+                : React.createElement(
+                    "div",
+                    { className: "empty" },
+                    "← 请从左侧选择活动",
+                  ),
+            ),
+          ),
+        );
+      }
+
+      function UsersPage() {
+        const [users, setUsers] = useState([]);
+
+        useEffect(() => {
+          fetch(`${API}/users`)
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) setUsers(data.data);
+            });
+        }, []);
+
+        return React.createElement(
+          "div",
+          null,
+          React.createElement(
+            "div",
+            { className: "page-header" },
+            React.createElement("h2", null, "用户管理"),
+            React.createElement("p", null, "管理家政人员信息"),
+          ),
+          React.createElement(
+            "div",
+            { className: "card" },
+            React.createElement(
+              "table",
+              null,
+              React.createElement(
+                "thead",
+                null,
+                React.createElement(
+                  "tr",
+                  null,
+                  React.createElement("th", null, "姓名"),
+                  React.createElement("th", null, "手机号"),
+                  React.createElement("th", null, "身份"),
+                  React.createElement("th", null, "报名活动"),
+                  React.createElement("th", null, "参与活动"),
+                  React.createElement("th", null, "志愿服务时长"),
+                  React.createElement("th", null, "注册时间"),
+                ),
+              ),
+              React.createElement(
+                "tbody",
+                null,
+                users.map((user) =>
+                  React.createElement(
+                    "tr",
+                    { key: user.id },
+                    React.createElement(
+                      "td",
+                      null,
+                      React.createElement(
+                        "div",
+                        {
+                          style: {
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 8,
+                          },
+                        },
+                        React.createElement(
+                          "div",
+                          { className: "avatar" },
+                          user.name[0],
+                        ),
+                        user.name,
+                      ),
+                    ),
+                    React.createElement("td", null, user.phone),
+                    React.createElement(
+                      "td",
+                      null,
+                      user.isPartyMember
+                        ? React.createElement(
+                            "span",
+                            { className: "tag tag-party" },
+                            "党员",
+                          )
+                        : React.createElement(
+                            "span",
+                            { className: "tag tag-default" },
+                            "群众",
+                          ),
+                    ),
+                    React.createElement(
+                      "td",
+                      null,
+                      user.registeredCount + "场",
+                    ),
+                    React.createElement("td", null, user.checkinCount + "场"),
+                    React.createElement("td", null, user.totalHours + "h"),
+                    React.createElement(
+                      "td",
+                      null,
+                      dayjs(user.createdAt).format("YYYY-MM-DD"),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(React.createElement(App));
+    </script>
+  </body>
+</html>
