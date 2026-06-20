@@ -87,9 +87,19 @@
       }
       .stat-cards {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(6, 1fr);
         gap: 16px;
         margin-bottom: 24px;
+      }
+      @media (max-width: 1280px) {
+        .stat-cards {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      @media (max-width: 768px) {
+        .stat-cards {
+          grid-template-columns: repeat(2, 1fr);
+        }
       }
       .stat-card {
         background: white;
@@ -476,10 +486,12 @@
 
         const menuItems = [
           { key: "dashboard", label: "数据概览", icon: "📊" },
-          { key: "activities", label: "活动管理", icon: "📅" },
+          { key: "activities", label: "活动管理", icon: "🎯" },
           { key: "registrations", label: "报名管理", icon: "📝" },
           { key: "checkin", label: "签到管理", icon: "✅" },
           { key: "users", label: "用户管理", icon: "👥" },
+          { key: "certificates", label: "证明管理", icon: "📜" },
+          { key: "effectiveness", label: "品牌成效", icon: "🏆" },
         ];
 
         return React.createElement(
@@ -534,6 +546,10 @@
                 React.createElement(RegistrationsPage),
               activeMenu === "checkin" && React.createElement(CheckinPage),
               activeMenu === "users" && React.createElement(UsersPage),
+              activeMenu === "certificates" &&
+                React.createElement(CertificatesPage),
+              activeMenu === "effectiveness" &&
+                React.createElement(EffectivenessPage),
             ),
           ),
         );
@@ -617,6 +633,49 @@
                 stats.avgParticipation + "场",
               ),
               React.createElement("div", { className: "trend" }, "↑ 人均参与"),
+            ),
+            React.createElement(
+              "div",
+              { className: "stat-card" },
+              React.createElement(
+                "div",
+                { className: "label" },
+                "志愿服务证明",
+              ),
+              React.createElement(
+                "div",
+                { className: "value" },
+                (stats.certificateStats ? stats.certificateStats.total : 0) +
+                  "张",
+              ),
+              React.createElement(
+                "div",
+                { className: "trend" },
+                "待审核 " +
+                  (stats.certificateStats
+                    ? stats.certificateStats.pending || 0
+                    : 0) +
+                  " 张",
+              ),
+            ),
+            React.createElement(
+              "div",
+              { className: "stat-card" },
+              React.createElement(
+                "div",
+                { className: "label" },
+                "活动平均评分",
+              ),
+              React.createElement(
+                "div",
+                { className: "value" },
+                "★ " + (stats.avgRating ? stats.avgRating.toFixed(1) : "0.0"),
+              ),
+              React.createElement(
+                "div",
+                { className: "trend" },
+                "累计反馈 " + (stats.feedbackCount || 0) + " 条",
+              ),
             ),
           ),
           React.createElement(
@@ -746,6 +805,351 @@
               ),
             ),
           ),
+          React.createElement(
+            "div",
+            {
+              style: {
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr 1fr",
+                gap: 16,
+              },
+            },
+            React.createElement(
+              "div",
+              { className: "card" },
+              React.createElement(
+                "div",
+                { className: "card-title" },
+                "🏆 志愿服务时长排行",
+              ),
+              stats.topVolunteers && stats.topVolunteers.length > 0
+                ? React.createElement(
+                    "div",
+                    {
+                      style: {
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 12,
+                      },
+                    },
+                    stats.topVolunteers.slice(0, 8).map((u, idx) =>
+                      React.createElement(
+                        "div",
+                        {
+                          key: u.id,
+                          style: {
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            padding: "8px 0",
+                            borderBottom:
+                              idx < 7 ? "1px dashed #f5f5f5" : "none",
+                          },
+                        },
+                        React.createElement(
+                          "div",
+                          {
+                            style: {
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 10,
+                            },
+                          },
+                          React.createElement(
+                            "div",
+                            {
+                              style: {
+                                width: 24,
+                                height: 24,
+                                borderRadius: "50%",
+                                background:
+                                  idx === 0
+                                    ? "linear-gradient(135deg,#faad14,#ffc53d)"
+                                    : idx === 1
+                                      ? "linear-gradient(135deg,#bfbfbf,#d9d9d9)"
+                                      : idx === 2
+                                        ? "linear-gradient(135deg,#d48806,#d4b106)"
+                                        : "#f5f5f5",
+                                color: idx < 3 ? "white" : "#999",
+                                textAlign: "center",
+                                lineHeight: "24px",
+                                fontSize: 12,
+                                fontWeight: 600,
+                              },
+                            },
+                            idx + 1,
+                          ),
+                          React.createElement(
+                            "div",
+                            { style: { fontSize: 13, fontWeight: 500 } },
+                            u.name,
+                            u.isPartyMember
+                              ? React.createElement(
+                                  "span",
+                                  {
+                                    style: {
+                                      marginLeft: 6,
+                                      fontSize: 10,
+                                      color: "white",
+                                      background: "#c41e3a",
+                                      padding: "1px 6px",
+                                      borderRadius: 10,
+                                    },
+                                  },
+                                  "党",
+                                )
+                              : null,
+                          ),
+                        ),
+                        React.createElement(
+                          "div",
+                          { style: { textAlign: "right" } },
+                          React.createElement(
+                            "div",
+                            {
+                              style: {
+                                fontSize: 14,
+                                fontWeight: 600,
+                                color: "#52c41a",
+                              },
+                            },
+                            u.totalHours + "h",
+                          ),
+                          React.createElement(
+                            "div",
+                            { style: { fontSize: 11, color: "#aaa" } },
+                            (u.certificateCount || 0) + "张证明",
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                : React.createElement(
+                    "div",
+                    { className: "empty" },
+                    "暂无数据",
+                  ),
+            ),
+            React.createElement(
+              "div",
+              { className: "card" },
+              React.createElement(
+                "div",
+                { className: "card-title" },
+                "⭐ 活动评分排行",
+              ),
+              stats.topRatedActivities && stats.topRatedActivities.length > 0
+                ? React.createElement(
+                    "div",
+                    {
+                      style: {
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 12,
+                      },
+                    },
+                    stats.topRatedActivities.slice(0, 8).map((a, idx) =>
+                      React.createElement(
+                        "div",
+                        {
+                          key: a.id,
+                          style: {
+                            padding: "8px 0",
+                            borderBottom:
+                              idx < 7 ? "1px dashed #f5f5f5" : "none",
+                          },
+                        },
+                        React.createElement(
+                          "div",
+                          {
+                            style: {
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                              marginBottom: 4,
+                            },
+                          },
+                          React.createElement(
+                            "div",
+                            {
+                              style: {
+                                fontSize: 13,
+                                fontWeight: 500,
+                                maxWidth: "70%",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                              },
+                              title: a.title,
+                            },
+                            a.title,
+                          ),
+                          React.createElement(
+                            "div",
+                            {
+                              style: {
+                                color: "#faad14",
+                                fontSize: 13,
+                                fontWeight: 600,
+                              },
+                            },
+                            "★ " + a.avgRating.toFixed(1),
+                          ),
+                        ),
+                        React.createElement(
+                          "div",
+                          {
+                            style: {
+                              fontSize: 11,
+                              color: "#999",
+                              display: "flex",
+                              justifyContent: "space-between",
+                            },
+                          },
+                          React.createElement(
+                            "span",
+                            null,
+                            a.feedbackCount + "条反馈",
+                          ),
+                          React.createElement(
+                            "span",
+                            null,
+                            dayjs(a.startTime).format("MM-DD"),
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                : React.createElement(
+                    "div",
+                    { className: "empty" },
+                    "暂无数据",
+                  ),
+            ),
+            React.createElement(
+              "div",
+              { className: "card" },
+              React.createElement(
+                "div",
+                { className: "card-title" },
+                "📜 证明状态分布",
+              ),
+              stats.certificateStats
+                ? React.createElement(
+                    "div",
+                    {
+                      style: {
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 16,
+                        marginTop: 8,
+                      },
+                    },
+                    React.createElement(
+                      "div",
+                      {
+                        style: {
+                          display: "grid",
+                          gridTemplateColumns: "1fr 1fr 1fr",
+                          gap: 12,
+                          textAlign: "center",
+                        },
+                      },
+                      React.createElement(
+                        "div",
+                        null,
+                        React.createElement(
+                          "div",
+                          {
+                            style: {
+                              fontSize: 24,
+                              fontWeight: 700,
+                              color: "#1890ff",
+                            },
+                          },
+                          stats.certificateStats.pending || 0,
+                        ),
+                        React.createElement(
+                          "div",
+                          { style: { fontSize: 12, color: "#999" } },
+                          "待审核",
+                        ),
+                      ),
+                      React.createElement(
+                        "div",
+                        null,
+                        React.createElement(
+                          "div",
+                          {
+                            style: {
+                              fontSize: 24,
+                              fontWeight: 700,
+                              color: "#52c41a",
+                            },
+                          },
+                          stats.certificateStats.approved || 0,
+                        ),
+                        React.createElement(
+                          "div",
+                          { style: { fontSize: 12, color: "#999" } },
+                          "已通过",
+                        ),
+                      ),
+                      React.createElement(
+                        "div",
+                        null,
+                        React.createElement(
+                          "div",
+                          {
+                            style: {
+                              fontSize: 24,
+                              fontWeight: 700,
+                              color: "#ff4d4f",
+                            },
+                          },
+                          stats.certificateStats.rejected || 0,
+                        ),
+                        React.createElement(
+                          "div",
+                          { style: { fontSize: 12, color: "#999" } },
+                          "已驳回",
+                        ),
+                      ),
+                    ),
+                    React.createElement(
+                      "div",
+                      null,
+                      React.createElement(
+                        "div",
+                        {
+                          style: {
+                            fontSize: 12,
+                            color: "#999",
+                            marginBottom: 6,
+                          },
+                        },
+                        "累计发放服务时长",
+                      ),
+                      React.createElement(
+                        "div",
+                        {
+                          style: {
+                            fontSize: 20,
+                            fontWeight: 700,
+                            color: "#c41e3a",
+                          },
+                        },
+                        (stats.certificateStats.totalHours || 0) + " 小时",
+                      ),
+                    ),
+                  )
+                : React.createElement(
+                    "div",
+                    { className: "empty" },
+                    "暂无数据",
+                  ),
+            ),
+          ),
         );
       }
 
@@ -866,6 +1270,115 @@
                 });
             },
           });
+        };
+
+        const handleGenerateCert = (activityId) => {
+          Modal.confirm({
+            title: "生成志愿服务证明",
+            content:
+              "将为所有已签到的参与者生成证明，是否继续？（已生成的会自动跳过）",
+            onOk: () => {
+              fetch(`${API}/certificates/generate`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ activityId }),
+              })
+                .then((res) => res.json())
+                .then((data) => {
+                  if (data.success) {
+                    message.success(
+                      `已生成 ${data.data.generated || 0} 张证明（跳过重复 ${
+                        data.data.skipped || 0
+                      } 张）`,
+                    );
+                  } else {
+                    message.error(data.message || "生成失败");
+                  }
+                });
+            },
+          });
+        };
+
+        const handleViewFeedback = (activityId) => {
+          fetch(`${API}/feedback/activity/${activityId}`)
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) {
+                const list = data.data.feedbacks || [];
+                Modal.info({
+                  title:
+                    "活动反馈（平均评分：" +
+                    (data.data.avgRating
+                      ? "★ " + data.data.avgRating.toFixed(1)
+                      : "暂无") +
+                    "）",
+                  width: 600,
+                  content: React.createElement(
+                    "div",
+                    { style: { maxHeight: 400, overflowY: "auto" } },
+                    list.length === 0
+                      ? "暂无反馈数据"
+                      : list.map((fb) =>
+                          React.createElement(
+                            "div",
+                            {
+                              key: fb.id,
+                              style: {
+                                padding: "12px 0",
+                                borderBottom: "1px dashed #f0f0f0",
+                              },
+                            },
+                            React.createElement(
+                              "div",
+                              {
+                                style: {
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  marginBottom: 4,
+                                },
+                              },
+                              React.createElement(
+                                "div",
+                                {
+                                  style: {
+                                    fontWeight: 600,
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                  },
+                                },
+                                fb.name,
+                                React.createElement(
+                                  "span",
+                                  { style: { color: "#faad14" } },
+                                  "★".repeat(fb.rating),
+                                ),
+                              ),
+                              React.createElement(
+                                "span",
+                                { style: { fontSize: 12, color: "#999" } },
+                                dayjs(fb.createdAt).format("MM-DD HH:mm"),
+                              ),
+                            ),
+                            fb.content
+                              ? React.createElement(
+                                  "div",
+                                  {
+                                    style: {
+                                      fontSize: 13,
+                                      color: "#666",
+                                      padding: "6px 0",
+                                    },
+                                  },
+                                  fb.content,
+                                )
+                              : null,
+                          ),
+                        ),
+                  ),
+                });
+              }
+            });
         };
 
         const openCreateModal = () => {
@@ -1045,6 +1558,26 @@
                             onClick: () => openEditModal(act),
                           },
                           "编辑",
+                        ),
+                        act.status === "completed"
+                          ? React.createElement(
+                              "button",
+                              {
+                                className: "btn-link",
+                                style: { color: "#722ed1" },
+                                onClick: () => handleGenerateCert(act.id),
+                              },
+                              "📜 生成证明",
+                            )
+                          : null,
+                        React.createElement(
+                          "button",
+                          {
+                            className: "btn-link",
+                            style: { color: "#faad14" },
+                            onClick: () => handleViewFeedback(act.id),
+                          },
+                          "⭐ 反馈",
                         ),
                         React.createElement(
                           "button",
@@ -1922,6 +2455,9 @@
 
       function UsersPage() {
         const [users, setUsers] = useState([]);
+        const [detailUser, setDetailUser] = useState(null);
+        const [detailData, setDetailData] = useState(null);
+        const [detailVisible, setDetailVisible] = useState(false);
 
         useEffect(() => {
           fetch(`${API}/users`)
@@ -1931,6 +2467,17 @@
             });
         }, []);
 
+        const showUserGrowth = (u) => {
+          setDetailUser(u);
+          setDetailData(null);
+          setDetailVisible(true);
+          fetch(`${API}/growth/${u.id}`)
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) setDetailData(data.data);
+            });
+        };
+
         return React.createElement(
           "div",
           null,
@@ -1938,7 +2485,7 @@
             "div",
             { className: "page-header" },
             React.createElement("h2", null, "用户管理"),
-            React.createElement("p", null, "管理家政人员信息"),
+            React.createElement("p", null, "管理家政人员信息与成长档案"),
           ),
           React.createElement(
             "div",
@@ -1957,8 +2504,10 @@
                   React.createElement("th", null, "身份"),
                   React.createElement("th", null, "报名活动"),
                   React.createElement("th", null, "参与活动"),
-                  React.createElement("th", null, "志愿服务时长"),
+                  React.createElement("th", null, "志愿时长"),
+                  React.createElement("th", null, "获得证明"),
                   React.createElement("th", null, "注册时间"),
+                  React.createElement("th", null, "操作"),
                 ),
               ),
               React.createElement(
@@ -2010,15 +2559,1507 @@
                       user.registeredCount + "场",
                     ),
                     React.createElement("td", null, user.checkinCount + "场"),
-                    React.createElement("td", null, user.totalHours + "h"),
+                    React.createElement(
+                      "td",
+                      null,
+                      React.createElement(
+                        "span",
+                        {
+                          style: {
+                            color: "#52c41a",
+                            fontWeight: 600,
+                          },
+                        },
+                        user.totalHours + "h",
+                      ),
+                    ),
+                    React.createElement("td", null, user.certificateCount || 0 + "张"),
                     React.createElement(
                       "td",
                       null,
                       dayjs(user.createdAt).format("YYYY-MM-DD"),
                     ),
+                    React.createElement(
+                      "td",
+                      null,
+                      React.createElement(
+                        "button",
+                        {
+                          className: "btn-link",
+                          onClick: () => showUserGrowth(user),
+                        },
+                        "📊 成长档案",
+                      ),
+                    ),
                   ),
                 ),
               ),
+            ),
+          ),
+          detailVisible && detailUser
+            ? React.createElement(
+                Modal,
+                {
+                  title:
+                    detailUser.name +
+                    " 的成长档案 · " +
+                    (detailUser.isPartyMember ? "党员" : "群众"),
+                  open: true,
+                  onCancel: () => setDetailVisible(false),
+                  footer: [
+                    React.createElement(
+                      "button",
+                      {
+                        key: "close",
+                        className: "btn btn-primary",
+                        onClick: () => setDetailVisible(false),
+                      },
+                      "关闭",
+                    ),
+                  ],
+                  width: 720,
+                },
+                !detailData
+                  ? "加载中..."
+                  : React.createElement(
+                      "div",
+                      null,
+                      React.createElement(
+                        "div",
+                        {
+                          style: {
+                            display: "grid",
+                            gridTemplateColumns:
+                              "repeat(4, 1fr)",
+                            gap: 12,
+                            marginBottom: 20,
+                          },
+                        },
+                        React.createElement(
+                          "div",
+                          {
+                            style: {
+                              background: "#fff1f0",
+                              padding: 16,
+                              borderRadius: 8,
+                              textAlign: "center",
+                            },
+                          },
+                          React.createElement(
+                            "div",
+                            {
+                              style: {
+                                fontSize: 22,
+                                fontWeight: 700,
+                                color: "#c41e3a",
+                              },
+                            },
+                            detailData.totalActivities,
+                          ),
+                          React.createElement(
+                            "div",
+                            {
+                              style: {
+                                fontSize: 12,
+                                color: "#999",
+                                marginTop: 4,
+                              },
+                            },
+                            "报名活动",
+                          ),
+                        ),
+                        React.createElement(
+                          "div",
+                          {
+                            style: {
+                              background: "#e6f7ff",
+                              padding: 16,
+                              borderRadius: 8,
+                              textAlign: "center",
+                            },
+                          },
+                          React.createElement(
+                            "div",
+                            {
+                              style: {
+                                fontSize: 22,
+                                fontWeight: 700,
+                                color: "#1890ff",
+                              },
+                            },
+                            detailData.totalCheckins,
+                          ),
+                          React.createElement(
+                            "div",
+                            {
+                              style: {
+                                fontSize: 12,
+                                color: "#999",
+                                marginTop: 4,
+                              },
+                            },
+                            "参与签到",
+                          ),
+                        ),
+                        React.createElement(
+                          "div",
+                          {
+                            style: {
+                              background: "#f6ffed",
+                              padding: 16,
+                              borderRadius: 8,
+                              textAlign: "center",
+                            },
+                          },
+                          React.createElement(
+                            "div",
+                            {
+                              style: {
+                                fontSize: 22,
+                                fontWeight: 700,
+                                color: "#52c41a",
+                              },
+                            },
+                            detailData.totalVolunteerHours + "h",
+                          ),
+                          React.createElement(
+                            "div",
+                            {
+                              style: {
+                                fontSize: 12,
+                                color: "#999",
+                                marginTop: 4,
+                              },
+                            },
+                            "志愿服务",
+                          ),
+                        ),
+                        React.createElement(
+                          "div",
+                          {
+                            style: {
+                              background: "#f9f0ff",
+                              padding: 16,
+                              borderRadius: 8,
+                              textAlign: "center",
+                            },
+                          },
+                          React.createElement(
+                            "div",
+                            {
+                              style: {
+                                fontSize: 22,
+                                fontWeight: 700,
+                                color: "#722ed1",
+                              },
+                            },
+                            detailData.totalCertificates,
+                          ),
+                          React.createElement(
+                            "div",
+                            {
+                              style: {
+                                fontSize: 12,
+                                color: "#999",
+                                marginTop: 4,
+                              },
+                            },
+                            "获得证明",
+                          ),
+                        ),
+                      ),
+                      detailData.byCategory.length > 0
+                        ? React.createElement(
+                            "div",
+                            null,
+                            React.createElement(
+                              "div",
+                              {
+                                style: {
+                                  fontSize: 14,
+                                  fontWeight: 600,
+                                  marginBottom: 10,
+                                  marginTop: 10,
+                                },
+                              },
+                              "🏷️ 分类参与情况",
+                            ),
+                            React.createElement(
+                              "div",
+                              {
+                                style: {
+                                  display: "grid",
+                                  gridTemplateColumns:
+                                    "repeat(2, 1fr)",
+                                  gap: 10,
+                                },
+                              },
+                              detailData.byCategory.map((c) =>
+                                React.createElement(
+                                  "div",
+                                  {
+                                    key: c.category,
+                                    style: {
+                                      padding: 12,
+                                      border:
+                                        "1px solid #f0f0f0",
+                                      borderRadius: 8,
+                                    },
+                                  },
+                                  React.createElement(
+                                    "div",
+                                    {
+                                      style: {
+                                        fontSize: 13,
+                                        fontWeight: 600,
+                                      },
+                                    },
+                                    (
+                                      categoryMap[c.category] || {}
+                                    ).label || c.category,
+                                  ),
+                                  React.createElement(
+                                    "div",
+                                    {
+                                      style: {
+                                        fontSize: 12,
+                                        color: "#666",
+                                        marginTop: 4,
+                                      },
+                                    },
+                                    c.count +
+                                      " 场 · " +
+                                      c.hours +
+                                      "h 志愿时长",
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        : null,
+                      detailData.monthlyParticipation.length > 0
+                        ? React.createElement(
+                            "div",
+                            { style: { marginTop: 16 } },
+                            React.createElement(
+                              "div",
+                              {
+                                style: {
+                                  fontSize: 14,
+                                  fontWeight: 600,
+                                  marginBottom: 10,
+                                },
+                              },
+                              "📈 近6个月参与趋势",
+                            ),
+                            React.createElement(
+                              "div",
+                              {
+                                style: {
+                                  display: "flex",
+                                  alignItems: "flex-end",
+                                  justifyContent: "space-between",
+                                  gap: 10,
+                                  height: 120,
+                                  borderBottom:
+                                    "1px solid #f0f0f0",
+                                  padding: "12px 8px 0",
+                                },
+                              },
+                              detailData.monthlyParticipation
+                                .slice(-6)
+                                .map((m) =>
+                                  React.createElement(
+                                    "div",
+                                    {
+                                      key: m.month,
+                                      style: {
+                                        flex: 1,
+                                        display: "flex",
+                                        flexDirection:
+                                          "column",
+                                        alignItems: "center",
+                                      },
+                                    },
+                                    React.createElement(
+                                      "div",
+                                      {
+                                        style: {
+                                          width: "100%",
+                                          height:
+                                            (Math.max(
+                                              m.count,
+                                              m.hours,
+                                            ) /
+                                              Math.max(
+                                                ...detailData.monthlyParticipation.map(
+                                                  (x) =>
+                                                    Math.max(
+                                                      x.count,
+                                                      x.hours,
+                                                    ),
+                                                ),
+                                                1,
+                                              )) *
+                                              80 +
+                                            "px",
+                                          background:
+                                            "linear-gradient(180deg, #c41e3a, #ff7875)",
+                                          borderRadius:
+                                            "4px 4px 0 0",
+                                          minHeight: 4,
+                                        },
+                                      ),
+                                      React.createElement(
+                                        "div",
+                                        {
+                                          style: {
+                                            fontSize: 11,
+                                            color: "#666",
+                                            marginTop: 6,
+                                          },
+                                        },
+                                        m.month.replace(
+                                          /^(\d{4})-(\d{2})$/,
+                                          "$2月",
+                                        ),
+                                      ),
+                                      React.createElement(
+                                        "div",
+                                        {
+                                          style: {
+                                            fontSize: 10,
+                                            color: "#999",
+                                          },
+                                        },
+                                        m.count +
+                                          "场/" +
+                                          m.hours +
+                                          "h",
+                                      ),
+                                    ),
+                                  ),
+                            ),
+                          )
+                        : null,
+                    ),
+                ),
+              )
+            : null,
+        );
+      }
+
+      function CertificatesPage() {
+        const [certs, setCerts] = useState([]);
+        const [total, setTotal] = useState(0);
+        const [page, setPage] = useState(1);
+        const [status, setStatus] = useState("all");
+        const [activityId, setActivityId] = useState("");
+        const [activities, setActivities] = useState([]);
+        const [selectedIds, setSelectedIds] = useState([]);
+        const [genModalVisible, setGenModalVisible] = useState(false);
+        const [genActivityId, setGenActivityId] = useState("");
+
+        const pageSize = 10;
+
+        useEffect(() => {
+          fetch(`${API}/activities?pageSize=100`)
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) setActivities(data.data.list);
+            });
+        }, []);
+
+        const loadData = () => {
+          const qs = new URLSearchParams({
+            page,
+            pageSize,
+          });
+          if (status !== "all") qs.append("status", status);
+          if (activityId) qs.append("activityId", activityId);
+
+          fetch(`${API}/certificates?${qs.toString()}`)
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) {
+                setCerts(data.data.list || []);
+                setTotal(data.data.total || 0);
+                setSelectedIds([]);
+              }
+            });
+        };
+
+        useEffect(() => {
+          loadData();
+        }, [page, status, activityId]);
+
+        const handleApprove = (id) => {
+          Modal.confirm({
+            title: "审核通过",
+            content: "确认通过该志愿服务证明？",
+            onOk: () => {
+              fetch(`${API}/certificates/${id}/approve`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ approver: "管理员" }),
+              })
+                .then((res) => res.json())
+                .then((data) => {
+                  if (data.success) {
+                    message.success("审核通过");
+                    loadData();
+                  } else {
+                    message.error(data.message || "操作失败");
+                  }
+                });
+            },
+          });
+        };
+
+        const handleReject = (id) => {
+          const reason = { value: "信息不符合要求" };
+          Modal.confirm({
+            title: "驳回证明",
+            content: React.createElement(
+              "div",
+              null,
+              React.createElement("div", null, "请填写驳回原因："),
+              React.createElement("textarea", {
+                style: {
+                  width: "100%",
+                  height: 80,
+                  marginTop: 8,
+                  padding: 8,
+                  borderRadius: 4,
+                  border: "1px solid #d9d9d9",
+                },
+                placeholder: "请输入驳回原因",
+                onChange: (e) => (reason.value = e.target.value),
+              }),
+            ),
+            onOk: () => {
+              fetch(`${API}/certificates/${id}/reject`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ rejectReason: reason.value }),
+              })
+                .then((res) => res.json())
+                .then((data) => {
+                  if (data.success) {
+                    message.success("已驳回");
+                    loadData();
+                  } else {
+                    message.error(data.message || "操作失败");
+                  }
+                });
+            },
+          });
+        };
+
+        const handleBatchApprove = () => {
+          if (selectedIds.length === 0) {
+            message.warning("请先选择要审核的证明");
+            return;
+          }
+          Modal.confirm({
+            title: "批量通过审核",
+            content: `确认通过 ${selectedIds.length} 张证明？`,
+            onOk: () => {
+              fetch(`${API}/certificates/batch-approve`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  ids: selectedIds,
+                  approver: "管理员",
+                }),
+              })
+                .then((res) => res.json())
+                .then((data) => {
+                  if (data.success) {
+                    message.success(
+                      `通过 ${data.data.updated || 0} 张证明`,
+                    );
+                    loadData();
+                  } else {
+                    message.error(data.message || "操作失败");
+                  }
+                });
+            },
+          });
+        };
+
+        const handleDoGenerate = () => {
+          if (!genActivityId) {
+            message.warning("请选择活动");
+            return;
+          }
+          fetch(`${API}/certificates/generate`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ activityId: Number(genActivityId) }),
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) {
+                message.success(
+                  `已生成 ${data.data.generated || 0} 张（跳过重复 ${
+                    data.data.skipped || 0
+                  } 张）`,
+                );
+                setGenModalVisible(false);
+                loadData();
+              } else {
+                message.error(data.message || "生成失败");
+              }
+            });
+        };
+
+        const statusMap = {
+          pending: { label: "待审核", tag: "tag-warning" },
+          approved: { label: "已通过", tag: "tag-success" },
+          rejected: { label: "已驳回", tag: "tag-danger" },
+        };
+
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+        return React.createElement(
+          "div",
+          null,
+          React.createElement(
+            "div",
+            { className: "page-header" },
+            React.createElement("h2", null, "证明管理"),
+            React.createElement("p", null, "生成、审核、查询志愿服务证明"),
+          ),
+          React.createElement(
+            "div",
+            { className: "toolbar" },
+            React.createElement(
+              "select",
+              {
+                className: "btn",
+                value: status,
+                onChange: (e) => {
+                  setStatus(e.target.value);
+                  setPage(1);
+                },
+              },
+              React.createElement("option", { value: "all" }, "全部状态"),
+              React.createElement("option", { value: "pending" }, "待审核"),
+              React.createElement("option", { value: "approved" }, "已通过"),
+              React.createElement("option", { value: "rejected" }, "已驳回"),
+            ),
+            React.createElement(
+              "select",
+              {
+                className: "btn",
+                value: activityId,
+                onChange: (e) => {
+                  setActivityId(e.target.value);
+                  setPage(1);
+                },
+              },
+              React.createElement("option", { value: "" }, "全部活动"),
+              activities.map((a) =>
+                React.createElement(
+                  "option",
+                  { key: a.id, value: a.id },
+                  a.title,
+                ),
+              ),
+            ),
+            React.createElement("div", { className: "spacer" }),
+            selectedIds.length > 0
+              ? React.createElement(
+                  "button",
+                  {
+                    className: "btn btn-primary",
+                    onClick: handleBatchApprove,
+                  },
+                  "批量通过 (" + selectedIds.length + ")",
+                )
+              : null,
+            React.createElement(
+              "button",
+              {
+                className: "btn btn-primary",
+                onClick: () => setGenModalVisible(true),
+              },
+              "+ 生成证明",
+            ),
+          ),
+          React.createElement(
+            "div",
+            { className: "card" },
+            React.createElement(
+              "table",
+              null,
+              React.createElement(
+                "thead",
+                null,
+                React.createElement(
+                  "tr",
+                  null,
+                  React.createElement(
+                    "th",
+                    null,
+                    React.createElement("input", {
+                      type: "checkbox",
+                      checked:
+                        certs.length > 0 &&
+                        selectedIds.length ===
+                          certs.filter((c) => c.status === "pending").length,
+                      onChange: (e) => {
+                        if (e.target.checked) {
+                          setSelectedIds(
+                            certs
+                              .filter((c) => c.status === "pending")
+                              .map((c) => c.id),
+                          );
+                        } else {
+                          setSelectedIds([]);
+                        }
+                      },
+                    }),
+                  ),
+                  React.createElement("th", null, "证书编号"),
+                  React.createElement("th", null, "姓名"),
+                  React.createElement("th", null, "活动"),
+                  React.createElement("th", null, "时长"),
+                  React.createElement("th", null, "状态"),
+                  React.createElement("th", null, "生成时间"),
+                  React.createElement("th", null, "操作"),
+                ),
+              ),
+              React.createElement(
+                "tbody",
+                null,
+                certs.length === 0
+                  ? React.createElement(
+                      "tr",
+                      null,
+                      React.createElement(
+                        "td",
+                        { colSpan: 8, className: "empty" },
+                        "暂无数据",
+                      ),
+                    )
+                  : certs.map((c) => {
+                      const st =
+                        statusMap[c.status] || statusMap.pending;
+                      return React.createElement(
+                        "tr",
+                        { key: c.id },
+                        React.createElement(
+                          "td",
+                          null,
+                          c.status === "pending"
+                            ? React.createElement("input", {
+                                type: "checkbox",
+                                checked: selectedIds.includes(c.id),
+                                onChange: (e) => {
+                                  if (e.target.checked) {
+                                    setSelectedIds([
+                                      ...selectedIds,
+                                      c.id,
+                                    ]);
+                                  } else {
+                                    setSelectedIds(
+                                      selectedIds.filter(
+                                        (x) => x !== c.id,
+                                      ),
+                                    );
+                                  }
+                                },
+                              })
+                            : null,
+                        ),
+                        React.createElement(
+                          "td",
+                          null,
+                          React.createElement(
+                            "span",
+                            { style: { fontSize: 12, color: "#999" } },
+                            c.certificateNo,
+                          ),
+                        ),
+                        React.createElement("td", null, c.name),
+                        React.createElement(
+                          "td",
+                          null,
+                          React.createElement(
+                            "div",
+                            {
+                              style: {
+                                maxWidth: 200,
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                              },
+                              title: c.activityTitle,
+                            },
+                            c.activityTitle,
+                          ),
+                        ),
+                        React.createElement(
+                          "td",
+                          null,
+                          React.createElement(
+                            "span",
+                            { style: { fontWeight: 600, color: "#52c41a" } },
+                            c.serviceHours + "h",
+                          ),
+                        ),
+                        React.createElement(
+                          "td",
+                          null,
+                          React.createElement(
+                            "span",
+                            { className: `tag ${st.tag}` },
+                            st.label,
+                          ),
+                        ),
+                        React.createElement(
+                          "td",
+                          null,
+                          dayjs(c.generatedAt).format("YYYY-MM-DD"),
+                        ),
+                        React.createElement(
+                          "td",
+                          null,
+                          c.status === "pending"
+                            ? React.createElement(
+                                Space,
+                                null,
+                                React.createElement(
+                                  "button",
+                                  {
+                                    className: "btn-link",
+                                    style: { color: "#52c41a" },
+                                    onClick: () => handleApprove(c.id),
+                                  },
+                                  "通过",
+                                ),
+                                React.createElement(
+                                  "button",
+                                  {
+                                    className: "btn-link",
+                                    style: { color: "#ff4d4f" },
+                                    onClick: () => handleReject(c.id),
+                                  },
+                                  "驳回",
+                                ),
+                              )
+                            : React.createElement(
+                                "span",
+                                { style: { fontSize: 12, color: "#bbb" } },
+                                c.approver
+                                  ? c.approver +
+                                    (c.rejectReason
+                                      ? "（" + c.rejectReason + "）"
+                                      : "")
+                                  : "-",
+                              ),
+                        ),
+                      );
+                    }),
+              ),
+            ),
+          ),
+          React.createElement(
+            "div",
+            { style: { marginTop: 16, textAlign: "right" } },
+            `共 ${total} 条  `,
+            React.createElement(
+              "button",
+              {
+                className: "btn btn-sm",
+                disabled: page <= 1,
+                onClick: () => setPage((p) => Math.max(1, p - 1)),
+              },
+              "上一页",
+            ),
+            ` 第 ${page}/${totalPages} 页 `,
+            React.createElement(
+              "button",
+              {
+                className: "btn btn-sm",
+                disabled: page >= totalPages,
+                onClick: () => setPage((p) => p + 1),
+              },
+              "下一页",
+            ),
+          ),
+          genModalVisible
+            ? React.createElement(
+                Modal,
+                {
+                  title: "批量生成志愿服务证明",
+                  open: true,
+                  onCancel: () => setGenModalVisible(false),
+                  footer: [
+                    React.createElement(
+                      "button",
+                      {
+                        key: "cancel",
+                        className: "btn",
+                        onClick: () => setGenModalVisible(false),
+                      },
+                      "取消",
+                    ),
+                    React.createElement(
+                      "button",
+                      {
+                        key: "ok",
+                        className: "btn btn-primary",
+                        onClick: handleDoGenerate,
+                      },
+                      "生成",
+                    ),
+                  ],
+                },
+                React.createElement(
+                  "div",
+                  null,
+                  React.createElement(
+                    "div",
+                    { style: { marginBottom: 10, fontSize: 13 } },
+                    "选择要生成证明的活动（将为所有已签到的参与者生成证明）：",
+                  ),
+                  React.createElement(
+                    "select",
+                    {
+                      className: "btn",
+                      style: { width: "100%", height: 40 },
+                      value: genActivityId,
+                      onChange: (e) => setGenActivityId(e.target.value),
+                    },
+                    React.createElement(
+                      "option",
+                      { value: "" },
+                      "请选择已结束的活动",
+                    ),
+                    activities
+                      .filter((a) => a.status === "completed")
+                      .map((a) =>
+                        React.createElement(
+                          "option",
+                          { key: a.id, value: a.id },
+                          a.title +
+                            "（" +
+                            dayjs(a.endTime).format("YYYY-MM-DD") +
+                            "）",
+                        ),
+                      ),
+                  ),
+                ),
+              )
+            : null,
+        );
+      }
+
+      function EffectivenessPage() {
+        const [stats, setStats] = useState(null);
+
+        useEffect(() => {
+          fetch(`${API}/statistics`)
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) setStats(data.data);
+            });
+        }, []);
+
+        if (!stats) return React.createElement("div", null, "加载中...");
+
+        const eff = stats.brandEffectiveness || [];
+        const trend = stats.monthlyTrend || [];
+
+        const maxVal = Math.max(
+          ...eff.map((c) => Math.max(c.registrations || 0, c.checkins || 0)),
+          1,
+        );
+        const maxTrendCount = Math.max(
+          ...trend.map((m) => Math.max(m.registrations || 0, m.checkins || 0)),
+          1,
+        );
+
+        return React.createElement(
+          "div",
+          null,
+          React.createElement(
+            "div",
+            { className: "page-header" },
+            React.createElement("h2", null, "🏆 品牌活动成效汇总"),
+            React.createElement("p", null, "瑞净人家党建品牌活动多维度成效分析"),
+          ),
+          React.createElement(
+            "div",
+            { className: "stat-cards" },
+            React.createElement(
+              "div",
+              { className: "stat-card" },
+              React.createElement(
+                "div",
+                { className: "label" },
+                "覆盖活动数",
+              ),
+              React.createElement(
+                "div",
+                { className: "value" },
+                stats.totalActivities,
+              ),
+              React.createElement(
+                "div",
+                { className: "trend" },
+                eff.length + " 个分类",
+              ),
+            ),
+            React.createElement(
+              "div",
+              { className: "stat-card" },
+              React.createElement(
+                "div",
+                { className: "label" },
+                "累计参与人次",
+              ),
+              React.createElement(
+                "div",
+                { className: "value" },
+                stats.totalRegistrations,
+              ),
+              React.createElement(
+                "div",
+                { className: "trend" },
+                "签到 " + stats.totalCheckins + " 人次",
+              ),
+            ),
+            React.createElement(
+              "div",
+              { className: "stat-card" },
+              React.createElement(
+                "div",
+                { className: "label" },
+                "志愿服务时长",
+              ),
+              React.createElement(
+                "div",
+                { className: "value" },
+                stats.totalVolunteerHours + "h",
+              ),
+              React.createElement(
+                "div",
+                { className: "trend" },
+                "覆盖 " + stats.totalUsers + " 人",
+              ),
+            ),
+            React.createElement(
+              "div",
+              { className: "stat-card" },
+              React.createElement(
+                "div",
+                { className: "label" },
+                "发放证明",
+              ),
+              React.createElement(
+                "div",
+                { className: "value" },
+                (stats.certificateStats
+                  ? stats.certificateStats.approved || 0
+                  : 0) + "张",
+              ),
+              React.createElement(
+                "div",
+                { className: "trend" },
+                (stats.certificateStats
+                  ? stats.certificateStats.totalHours || 0
+                  : 0) + " 小时发放",
+              ),
+            ),
+            React.createElement(
+              "div",
+              { className: "stat-card" },
+              React.createElement(
+                "div",
+                { className: "label" },
+                "平均活动评分",
+              ),
+              React.createElement(
+                "div",
+                { className: "value" },
+                "★ " +
+                  (stats.avgRating ? stats.avgRating.toFixed(1) : "0.0"),
+              ),
+              React.createElement(
+                "div",
+                { className: "trend" },
+                (stats.feedbackCount || 0) + " 条反馈",
+              ),
+            ),
+            React.createElement(
+              "div",
+              { className: "stat-card" },
+              React.createElement(
+                "div",
+                { className: "label" },
+                "党员参与占比",
+              ),
+              React.createElement(
+                "div",
+                { className: "value" },
+                stats.partyMemberRatio
+                  ? (stats.partyMemberRatio * 100).toFixed(0) + "%"
+                  : "-",
+              ),
+              React.createElement(
+                "div",
+                { className: "trend" },
+                "党员带头参加",
+              ),
+            ),
+          ),
+          React.createElement(
+            "div",
+            { className: "card" },
+            React.createElement(
+              "div",
+              { className: "card-title" },
+              "📈 月度参与趋势",
+            ),
+            React.createElement(
+              "div",
+              {
+                style: {
+                  display: "flex",
+                  alignItems: "flex-end",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  height: 180,
+                  padding: "24px 12px 0",
+                  borderBottom: "1px solid #f0f0f0",
+                },
+              },
+              trend.length === 0
+                ? "暂无数据"
+                : trend.slice(-12).map((m) => {
+                    const regH =
+                      ((m.registrations || 0) / maxTrendCount) * 100;
+                    const ckH =
+                      ((m.checkins || 0) / maxTrendCount) * 100;
+                    return React.createElement(
+                      "div",
+                      {
+                        key: m.month,
+                        style: {
+                          flex: 1,
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                        },
+                      },
+                      React.createElement(
+                        "div",
+                        {
+                          style: {
+                            width: "100%",
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "flex-end",
+                            gap: 4,
+                            height: 140,
+                          },
+                        },
+                        React.createElement("div", {
+                          style: {
+                            width: "40%",
+                            height: regH + "%",
+                            background:
+                              "linear-gradient(180deg,#c41e3a,#ff7875)",
+                            borderRadius: "4px 4px 0 0",
+                            minHeight: 3,
+                          },
+                        }),
+                        React.createElement("div", {
+                          style: {
+                            width: "40%",
+                            height: ckH + "%",
+                            background:
+                              "linear-gradient(180deg,#52c41a,#95de64)",
+                            borderRadius: "4px 4px 0 0",
+                            minHeight: 3,
+                          },
+                        }),
+                      ),
+                      React.createElement(
+                        "div",
+                        {
+                          style: {
+                            fontSize: 11,
+                            color: "#666",
+                            marginTop: 8,
+                          },
+                        },
+                        m.month.replace(/^(\d{4})-(\d{2})$/, "$2月"),
+                      ),
+                      React.createElement(
+                        "div",
+                        { style: { fontSize: 10, color: "#aaa" } },
+                        "报" +
+                          (m.registrations || 0) +
+                          "/到" +
+                          (m.checkins || 0),
+                      ),
+                    );
+                  }),
+            ),
+            React.createElement(
+              "div",
+              {
+                textAlign: "center",
+                marginTop: 10,
+                fontSize: 12,
+                color: "#999",
+              },
+              React.createElement(
+                "span",
+                {
+                  style: {
+                    display: "inline-block",
+                    width: 12,
+                    height: 12,
+                    background: "linear-gradient(180deg,#c41e3a,#ff7875)",
+                    marginRight: 4,
+                    verticalAlign: "middle",
+                    borderRadius: 2,
+                  },
+                ),
+                " 报名数",
+                React.createElement("span", { style: { margin: "0 16px" } }),
+                React.createElement(
+                  "span",
+                  {
+                    style: {
+                      display: "inline-block",
+                      width: 12,
+                      height: 12,
+                      background: "linear-gradient(180deg,#52c41a,#95de64)",
+                      marginRight: 4,
+                      verticalAlign: "middle",
+                      borderRadius: 2,
+                    },
+                  },
+                  " 签到数",
+                ),
+              ),
+            ),
+          ),
+          React.createElement(
+            "div",
+            { className: "card" },
+            React.createElement(
+              "div",
+              { className: "card-title" },
+              "🏅 分类活动成效对比",
+            ),
+            eff.length === 0
+              ? "暂无数据"
+              : React.createElement(
+                  "div",
+                  { style: { display: "flex", flexDirection: "column", gap: 20 } },
+                  eff.map((cat) => {
+                    const info =
+                      categoryMap[cat.category] || {};
+                    return React.createElement(
+                      "div",
+                      { key: cat.category },
+                      React.createElement(
+                        "div",
+                        {
+                          display: "flex",
+                          justifyContent: "space-between",
+                          marginBottom: 6,
+                        },
+                        React.createElement(
+                          "span",
+                          { fontWeight: 600, fontSize: 14 },
+                          info.label || cat.category,
+                        ),
+                        React.createElement(
+                          "span",
+                          { fontSize: 12, color: "#999" },
+                          cat.activities +
+                            " 场 · " +
+                            cat.registrations +
+                            " 报名 · " +
+                            cat.checkins +
+                            " 签到 · " +
+                            cat.hours +
+                            "h · 参与" +
+                            cat.participants +
+                            "人" +
+                            (cat.avgRating
+                              ? " · 评分 ★" + cat.avgRating.toFixed(1)
+                              : ""),
+                        ),
+                      ),
+                      React.createElement(
+                        "div",
+                        {
+                          position: "relative",
+                          height: 24,
+                          background: "#f5f5f5",
+                          borderRadius: 12,
+                          overflow: "hidden",
+                        },
+                        React.createElement("div", {
+                          style: {
+                            position: "absolute",
+                            left: 0,
+                            top: 0,
+                            height: "100%",
+                            width:
+                              ((cat.registrations || 0) / maxVal) *
+                                100 +
+                              "%",
+                            background:
+                              "linear-gradient(90deg,#c41e3a,#ff7875)",
+                            opacity: 0.85,
+                            borderRadius: 12,
+                          },
+                        }),
+                        React.createElement("div", {
+                          style: {
+                            position: "absolute",
+                            left: 0,
+                            top: 4,
+                            height: 16,
+                            width:
+                              ((cat.checkins || 0) / maxVal) * 100 +
+                              "%",
+                            background:
+                              "linear-gradient(90deg,#52c41a,#95de64)",
+                            borderRadius: 8,
+                            opacity: 0.9,
+                          },
+                        }),
+                      ),
+                    );
+                  }),
+                ),
+          ),
+          React.createElement(
+            "div",
+            {
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: 16,
+            },
+            React.createElement(
+              "div",
+              { className: "card" },
+              React.createElement(
+                "div",
+                { className: "card-title" },
+                "🏆 志愿服务时长 Top10",
+              ),
+              !stats.topVolunteers || stats.topVolunteers.length === 0
+                ? "暂无数据"
+                : React.createElement(
+                    "table",
+                    null,
+                    React.createElement(
+                      "thead",
+                      null,
+                      React.createElement(
+                        "tr",
+                        null,
+                        React.createElement("th", null, "排名"),
+                        React.createElement("th", null, "姓名"),
+                        React.createElement("th", null, "活动数"),
+                        React.createElement("th", null, "累计时长"),
+                        React.createElement("th", null, "证明数"),
+                      ),
+                    ),
+                    React.createElement(
+                      "tbody",
+                      null,
+                      stats.topVolunteers.slice(0, 10).map((u, idx) =>
+                        React.createElement(
+                          "tr",
+                          { key: u.id },
+                          React.createElement(
+                            "td",
+                            null,
+                            idx < 3
+                              ? React.createElement(
+                                  "span",
+                                  {
+                                    display: "inline-block",
+                                    width: 22,
+                                    height: 22,
+                                    borderRadius: "50%",
+                                    background:
+                                      idx === 0
+                                        ? "#faad14"
+                                        : idx === 1
+                                          ? "#bfbfbf"
+                                          : "#d48806",
+                                    color: "white",
+                                    textAlign: "center",
+                                    lineHeight: "22px",
+                                    fontSize: 12,
+                                    fontWeight: 700,
+                                  },
+                                  idx + 1,
+                                )
+                              : idx + 1,
+                          ),
+                          React.createElement(
+                            "td",
+                            null,
+                            u.name,
+                            u.isPartyMember
+                              ? React.createElement(
+                                  "span",
+                                  {
+                                    className: "tag tag-party",
+                                    style: { marginLeft: 6 },
+                                  },
+                                  "党",
+                                )
+                              : null,
+                          ),
+                          React.createElement(
+                            "td",
+                            null,
+                            u.checkinCount + "场",
+                          ),
+                          React.createElement(
+                            "td",
+                            null,
+                            React.createElement(
+                              "span",
+                              { fontWeight: 600, color: "#52c41a" },
+                              u.totalHours + "h",
+                            ),
+                          ),
+                          React.createElement(
+                            "td",
+                            null,
+                            u.certificateCount || 0,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+            ),
+            React.createElement(
+              "div",
+              { className: "card" },
+              React.createElement(
+                "div",
+                { className: "card-title" },
+                "⭐ 高评分活动排行",
+              ),
+              !stats.topRatedActivities ||
+              stats.topRatedActivities.length === 0
+                ? "暂无数据"
+                : React.createElement(
+                    "table",
+                    null,
+                    React.createElement(
+                      "thead",
+                      null,
+                      React.createElement(
+                        "tr",
+                        null,
+                        React.createElement("th", null, "排名"),
+                        React.createElement("th", null, "活动"),
+                        React.createElement("th", null, "分类"),
+                        React.createElement("th", null, "评分"),
+                        React.createElement("th", null, "反馈数"),
+                      ),
+                    ),
+                    React.createElement(
+                      "tbody",
+                      null,
+                      stats.topRatedActivities.slice(0, 10).map((a, idx) =>
+                        React.createElement(
+                          "tr",
+                          { key: a.id },
+                          React.createElement(
+                            "td",
+                            null,
+                            idx < 3
+                              ? React.createElement(
+                                  "span",
+                                  {
+                                    display: "inline-block",
+                                    width: 22,
+                                    height: 22,
+                                    borderRadius: "50%",
+                                    background:
+                                      idx === 0
+                                        ? "#faad14"
+                                        : idx === 1
+                                          ? "#bfbfbf"
+                                          : "#d48806",
+                                    color: "white",
+                                    textAlign: "center",
+                                    lineHeight: "22px",
+                                    fontSize: 12,
+                                    fontWeight: 700,
+                                  },
+                                  idx + 1,
+                                )
+                              : idx + 1,
+                          ),
+                          React.createElement(
+                            "td",
+                            null,
+                            React.createElement(
+                              "div",
+                              {
+                                maxWidth: 220,
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                              },
+                              a.title,
+                            ),
+                          ),
+                          React.createElement(
+                            "td",
+                            null,
+                            React.createElement(
+                              "span",
+                              {
+                                className:
+                                  "tag " +
+                                  ((
+                                    categoryMap[a.category] || {}
+                                  ).tagClass || ""),
+                              },
+                              (categoryMap[a.category] || {}).label,
+                            ),
+                          ),
+                          React.createElement(
+                            "td",
+                            null,
+                            React.createElement(
+                              "span",
+                              { color: "#faad14", fontWeight: 600 },
+                              "★ " + a.avgRating.toFixed(1),
+                            ),
+                          ),
+                          React.createElement(
+                            "td",
+                            null,
+                            a.feedbackCount,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
             ),
           ),
         );

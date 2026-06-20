@@ -90,9 +90,17 @@ function seed() {
     VALUES (?, ?, ?, ?)
   `);
 
+  const userIds: number[] = [];
   users.forEach((user) => {
-    insertUser.run(user.name, user.phone, user.idCard, user.isPartyMember);
+    const r = insertUser.run(
+      user.name,
+      user.phone,
+      user.idCard,
+      user.isPartyMember,
+    );
+    userIds.push(Number(r.lastInsertRowid));
   });
+  const userCount = userIds.length;
 
   console.log("✅ 已创建 12 个示例用户");
 
@@ -283,10 +291,13 @@ function seed() {
   for (let i = 3; i < activityIds.length; i++) {
     const activityId = activityIds[i];
     const activity = activities[i];
-    const numParticipants = Math.floor(Math.random() * 6) + 8; // 8-13人
+    const numParticipants = Math.min(
+      userCount,
+      Math.floor(Math.random() * 5) + 7,
+    ); // 7-12人
 
-    for (let j = 1; j <= numParticipants; j++) {
-      const userId = j;
+    for (let j = 0; j < numParticipants; j++) {
+      const userId = userIds[j];
       const registeredAt = new Date(
         new Date(activity.startTime).getTime() -
           Math.random() * 3 * 24 * 60 * 60 * 1000,
@@ -325,10 +336,13 @@ function seed() {
   for (let i = 0; i < 3; i++) {
     const activityId = activityIds[i];
     const activity = activities[i];
-    const numRegistrations = Math.floor(Math.random() * 5) + 5; // 5-9人
+    const numRegistrations = Math.min(
+      userCount,
+      Math.floor(Math.random() * 5) + 5,
+    );
 
-    for (let j = 1; j <= numRegistrations; j++) {
-      const userId = j;
+    for (let j = 0; j < numRegistrations; j++) {
+      const userId = userIds[j];
       const registeredAt = new Date(
         now.getTime() - Math.random() * 2 * 24 * 60 * 60 * 1000,
       )
@@ -348,13 +362,13 @@ function seed() {
 
     // 为第3个活动（暖心慰问）添加候补
     if (i === 2) {
-      for (let j = 11; j <= 12; j++) {
-        const userId = j;
+      for (let j = 10; j < userCount; j++) {
+        const userId = userIds[j];
         insertRegistration.run(
           activityId,
           userId,
           "waitlist",
-          j - 10,
+          j - 9,
           new Date().toISOString().slice(0, 19).replace("T", " "),
         );
         insertCheckin.run(activityId, userId, "pending", null, 0);
@@ -363,6 +377,124 @@ function seed() {
   }
 
   console.log("✅ 已生成示例报名记录");
+
+  // 为已签到的参与者生成活动反馈
+  const insertFeedback = db.prepare(`
+    INSERT OR IGNORE INTO activity_feedback (activityId, userId, rating, content, createdAt)
+    VALUES (?, ?, ?, ?, ?)
+  `);
+  const feedbackContents = [
+    "活动组织得很用心，收获满满！",
+    "感谢公司提供这样的学习机会，下次还来",
+    "内容丰富，对工作帮助很大",
+    "希望以后能多举办这类活动",
+    "互动环节很有趣，认识了很多同事",
+    "活动安排合理，时间紧凑但不紧张",
+    "老师讲得很好，学到了很多实用技能",
+    "非常有意义的活动，体现了党建引领",
+    "场地和服务都很到位",
+    "整体体验很好，点赞！",
+  ];
+
+  const feedbackRatingMap = [5, 5, 4, 5, 4, 4, 5, 5, 3, 5];
+  let feedbackCount = 0;
+
+  for (let i = 3; i < activityIds.length; i++) {
+    const activityId = activityIds[i];
+    const activity = activities[i];
+    const numParticipants = Math.min(userCount, 7 + i);
+    for (let j = 0; j < numParticipants; j++) {
+      const userId = userIds[j];
+      // 约 65% 的已签到用户会提交反馈
+      if (Math.random() > 0.35) {
+        const fidx = Math.floor(Math.random() * feedbackContents.length);
+        const createTime = new Date(
+          new Date(activity.endTime).getTime() +
+            (2 + Math.random() * 24) * 3600 * 1000,
+        )
+          .toISOString()
+          .slice(0, 19)
+          .replace("T", " ");
+        insertFeedback.run(
+          activityId,
+          userId,
+          feedbackRatingMap[fidx],
+          feedbackContents[fidx],
+          createTime,
+        );
+        feedbackCount++;
+      }
+    }
+  }
+  console.log(`✅ 已生成 ${feedbackCount} 条活动反馈`);
+
+  // 为已完成活动生成志愿服务证明
+  const insertCert = db.prepare(`
+    INSERT OR IGNORE INTO volunteer_certificates
+      (activityId, userId, serviceHours, certificateNo, status, generatedAt, approvedAt, approver, rejectReason)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  let certCount = 0;
+  for (let i = 3; i < activityIds.length; i++) {
+    const activityId = activityIds[i];
+    const activity = activities[i];
+    const hours = activity.serviceHours || 0;
+    const numParticipants = Math.min(userCount, 7 + i);
+    for (let j = 0; j < numParticipants; j++) {
+      const userId = userIds[j];
+      const checkinRow = db
+        .prepare(
+          "SELECT status FROM checkin_records WHERE activityId=? AND userId=?",
+        )
+        .get(activityId, userId);
+      if (!checkinRow || checkinRow.status !== "checked_in") continue;
+      if (hours <= 0) continue;
+
+      const dateStr = activity.startTime.slice(0, 10).replace(/-/g, "");
+      const seq = String(1001 + j);
+      const certNo = `RJZY${dateStr}${seq}`;
+      const rand = Math.random();
+      let status: string = "pending";
+      let approvedAt: string | null = null;
+      let approver: string | null = null;
+      let rejectReason: string | null = null;
+      if (rand < 0.7) {
+        status = "approved";
+        approvedAt = new Date(
+          new Date(activity.endTime).getTime() + 48 * 3600 * 1000,
+        )
+          .toISOString()
+          .slice(0, 19)
+          .replace("T", " ");
+        approver = "系统管理员";
+      } else if (rand < 0.75) {
+        status = "rejected";
+        rejectReason = "活动信息核对中";
+      }
+
+      const genTime = new Date(
+        new Date(activity.endTime).getTime() + 24 * 3600 * 1000,
+      )
+        .toISOString()
+        .slice(0, 19)
+        .replace("T", " ");
+
+      const result = insertCert.run(
+        activityId,
+        userId,
+        hours,
+        certNo,
+        status,
+        genTime,
+        approvedAt,
+        approver,
+        rejectReason,
+      );
+      if (result.changes > 0) certCount++;
+    }
+  }
+  console.log(`✅ 已生成 ${certCount} 张志愿服务证明`);
+
   console.log("🎉 数据初始化完成！");
 }
 

@@ -8,6 +8,8 @@ export type RegistrationStatus = "registered" | "waitlist" | "cancelled";
 
 export type CheckinStatus = "pending" | "checked_in" | "absent";
 
+export type CertificateStatus = "pending" | "approved" | "rejected";
+
 export interface User {
   id: number;
   name: string;
@@ -50,6 +52,38 @@ export interface CheckinRecord {
   status: CheckinStatus;
   checkinTime?: string;
   serviceHours?: number;
+}
+
+export interface ActivityFeedback {
+  id: number;
+  activityId: number;
+  userId: number;
+  rating: number;
+  content: string;
+  createdAt: string;
+}
+
+export interface VolunteerCertificate {
+  id: number;
+  activityId: number;
+  userId: number;
+  serviceHours: number;
+  certificateNo: string;
+  status: CertificateStatus;
+  generatedAt: string;
+  approvedAt?: string;
+  approver?: string;
+  rejectReason?: string;
+}
+
+export interface UserGrowthProfile {
+  user: User;
+  totalActivities: number;
+  totalCheckins: number;
+  totalVolunteerHours: number;
+  totalCertificates: number;
+  byCategory: { category: ActivityCategory; count: number; hours: number }[];
+  monthlyParticipation: { month: string; count: number; hours: number }[];
 }
 
 export interface Statistics {

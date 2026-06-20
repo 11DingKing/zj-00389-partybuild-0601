@@ -76,11 +76,97 @@ router.get("/", (_req: Request, res: Response) => {
       `
     SELECT 
       strftime('%Y-%m', startTime) as month,
-      COUNT(*) as count
-    FROM activities
+      COUNT(*) as count,
+      (SELECT COUNT(*) FROM registrations r WHERE r.activityId = a.id AND r.status = 'registered') as registrations,
+      COALESCE((SELECT SUM(c.serviceHours) FROM checkin_records c WHERE c.activityId = a.id AND c.status = 'checked_in'), 0) as hours
+    FROM activities a
     GROUP BY strftime('%Y-%m', startTime)
     ORDER BY month DESC
     LIMIT 6
+  `,
+    )
+    .all();
+
+  // 品牌活动成效 - 按分类汇总详细数据
+  const brandEffectiveness = db
+    .prepare(
+      `
+    SELECT 
+      a.category,
+      COUNT(DISTINCT a.id) as activityCount,
+      COUNT(DISTINCT CASE WHEN r.status = 'registered' THEN r.id END) as registrationCount,
+      COUNT(DISTINCT CASE WHEN c.status = 'checked_in' THEN c.id END) as checkinCount,
+      COALESCE(SUM(CASE WHEN c.status = 'checked_in' THEN c.serviceHours ELSE 0 END), 0) as totalHours,
+      COUNT(DISTINCT CASE WHEN r.status = 'registered' THEN r.userId END) as participantCount,
+      (SELECT COALESCE(AVG(f.rating), 0) FROM activity_feedback f WHERE f.activityId IN (SELECT id FROM activities WHERE category = a.category)) as avgRating
+    FROM activities a
+    LEFT JOIN registrations r ON a.id = r.activityId
+    LEFT JOIN checkin_records c ON a.id = c.activityId AND r.userId = c.userId
+    GROUP BY a.category
+    ORDER BY activityCount DESC
+  `,
+    )
+    .all();
+
+  // 活动评价排行
+  const topRatedActivities = db
+    .prepare(
+      `
+    SELECT 
+      a.id, a.title, a.category, a.startTime,
+      COALESCE(AVG(f.rating), 0) as avgRating,
+      COUNT(f.id) as feedbackCount,
+      (SELECT COUNT(*) FROM registrations WHERE activityId = a.id AND status = 'registered') as registrationCount
+    FROM activities a
+    LEFT JOIN activity_feedback f ON a.id = f.activityId
+    WHERE a.status = 'completed'
+    GROUP BY a.id
+    HAVING feedbackCount > 0
+    ORDER BY avgRating DESC, feedbackCount DESC
+    LIMIT 10
+  `,
+    )
+    .all();
+
+  // 志愿服务排行
+  const topVolunteers = db
+    .prepare(
+      `
+    SELECT 
+      u.id, u.name, u.phone, u.isPartyMember,
+      COUNT(DISTINCT c.activityId) as activityCount,
+      COALESCE(SUM(c.serviceHours), 0) as totalHours,
+      COUNT(DISTINCT CASE WHEN cert.status = 'approved' THEN cert.id END) as certificateCount
+    FROM users u
+    LEFT JOIN checkin_records c ON u.id = c.userId AND c.status = 'checked_in'
+    LEFT JOIN volunteer_certificates cert ON u.id = cert.userId
+    GROUP BY u.id
+    HAVING totalHours > 0
+    ORDER BY totalHours DESC, activityCount DESC
+    LIMIT 10
+  `,
+    )
+    .all();
+
+  // 证明审核统计
+  const certificateStats = db
+    .prepare(
+      `
+    SELECT 
+      status,
+      COUNT(*) as count,
+      COALESCE(SUM(serviceHours), 0) as totalHours
+    FROM volunteer_certificates
+    GROUP BY status
+  `,
+    )
+    .all();
+
+  // 近期活动
+  const recentActivities = db
+    .prepare(
+      `
+    SELECT * FROM activities ORDER BY startTime DESC LIMIT 5
   `,
     )
     .all();
@@ -96,6 +182,11 @@ router.get("/", (_req: Request, res: Response) => {
       avgParticipation,
       byCategory,
       monthlyTrend,
+      brandEffectiveness,
+      topRatedActivities,
+      topVolunteers,
+      certificateStats,
+      recentActivities,
     },
   });
 });

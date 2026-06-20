@@ -6,6 +6,9 @@ import registrationsRouter from "./routes/registrations";
 import checkinRouter from "./routes/checkin";
 import statisticsRouter from "./routes/statistics";
 import usersRouter from "./routes/users";
+import feedbackRouter from "./routes/feedback";
+import certificatesRouter from "./routes/certificates";
+import growthRouter from "./routes/growth";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -18,6 +21,9 @@ app.use("/api/registrations", registrationsRouter);
 app.use("/api/checkin", checkinRouter);
 app.use("/api/statistics", statisticsRouter);
 app.use("/api/users", usersRouter);
+app.use("/api/feedback", feedbackRouter);
+app.use("/api/certificates", certificatesRouter);
+app.use("/api/growth", growthRouter);
 
 // 静态文件 - 管理后台
 const adminDist = path.join(__dirname, "..", "public", "admin");
