@@ -352,7 +352,7 @@ router.get("/user/:userId", (req: Request, res: Response) => {
     db
       .prepare(
         `
-    SELECT COALESCE(SUM(serviceHours), 0) as total
+    SELECT COALESCE(SUM(c.serviceHours), 0) as total
     FROM checkin_records c
     JOIN activities a ON c.activityId = a.id
     WHERE c.userId = ? AND c.status = 'checked_in' AND a.auditStatus = 'approved'
