@@ -10,6 +10,12 @@ export type CheckinStatus = "pending" | "checked_in" | "absent";
 
 export type CertificateStatus = "pending" | "approved" | "rejected";
 
+export type AuditStatus = "draft" | "pending" | "approved" | "rejected";
+
+export type AuditAction = "submit" | "approve" | "reject" | "resubmit";
+
+export type AdminRole = "normal_admin" | "party_leader";
+
 export interface User {
   id: number;
   name: string;
@@ -32,8 +38,24 @@ export interface Activity {
   targetAudience: string;
   serviceHours?: number;
   status: "upcoming" | "ongoing" | "completed" | "cancelled";
+  auditStatus: AuditStatus;
+  rejectReason?: string;
+  isUrgent: number;
+  urgentReason?: string;
+  auditNote?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ActivityAuditRecord {
+  id: number;
+  activityId: number;
+  action: AuditAction;
+  operatorName: string;
+  operatorRole: AdminRole;
+  reason?: string;
+  note?: string;
+  createdAt: string;
 }
 
 export interface Registration {

@@ -998,6 +998,93 @@
         color: #333;
         font-weight: 500;
       }
+      .urgent-badge {
+        position: absolute;
+        top: 10px;
+        right: 60px;
+        background: linear-gradient(135deg, #ff4d4f 0%, #cf1322 100%);
+        color: white;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(207, 19, 34, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        z-index: 5;
+      }
+      .urgent-banner {
+        background: linear-gradient(
+          135deg,
+          #ff4d4f 0%,
+          #a8071a 100%
+        ) !important;
+      }
+      .urgent-card {
+        border: 1.5px solid #ff4d4f;
+        box-shadow: 0 2px 12px rgba(255, 77, 79, 0.15);
+      }
+      .urgent-reason {
+        background: #fff1f0;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 12px;
+        color: #cf1322;
+        margin-top: 8px;
+        line-height: 1.5;
+      }
+      .urgent-section-tag {
+        display: inline-block;
+        background: linear-gradient(135deg, #ff4d4f 0%, #cf1322 100%);
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 600;
+        margin-left: 6px;
+      }
+      .detail-urgent-info {
+        background: linear-gradient(135deg, #fff1f0 0%, #ffccc7 100%);
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 16px;
+        border-left: 3px solid #cf1322;
+      }
+      .detail-urgent-info .title {
+        color: #cf1322;
+        font-weight: 600;
+        font-size: 13px;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .detail-urgent-info .reason {
+        color: #8b0000;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .filter-chip-urgent.active {
+        background: linear-gradient(
+          135deg,
+          #ff4d4f 0%,
+          #cf1322 100%
+        ) !important;
+        border-color: #cf1322 !important;
+      }
+      .urgent-list-section {
+        padding: 0 16px 12px;
+      }
+      .urgent-list-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #cf1322;
+        margin-bottom: 8px;
+      }
     </style>
   </head>
   <body>
@@ -1038,6 +1125,17 @@
         <div class="category-tab" data-category="warm_visit">暖心慰问</div>
         <div class="category-tab" data-category="volunteer_service">
           志愿服务
+        </div>
+      </div>
+
+      <div
+        class="filter-chips"
+        id="urgentFilterChips"
+        style="padding-top: 0; padding-bottom: 8px"
+      >
+        <div class="filter-chip active" data-urgent="all">全部</div>
+        <div class="filter-chip filter-chip-urgent" data-urgent="urgent">
+          🚨 紧急活动
         </div>
       </div>
 
@@ -1145,18 +1243,25 @@
     <!-- 成长档案页 -->
     <div id="page-growth" class="page">
       <div class="header" style="padding-bottom: 20px">
-        <h1 onclick="switchPage('mine')" style="cursor:pointer">‹ 个人成长档案</h1>
+        <h1 onclick="switchPage('mine')" style="cursor: pointer">
+          ‹ 个人成长档案
+        </h1>
       </div>
 
       <div id="growthContent">
-        <div class="empty"><div class="icon">🔐</div><div class="text">登录后查看成长档案</div></div>
+        <div class="empty">
+          <div class="icon">🔐</div>
+          <div class="text">登录后查看成长档案</div>
+        </div>
       </div>
     </div>
 
     <!-- 活动足迹页 -->
     <div id="page-footprints" class="page">
       <div class="header" style="padding-bottom: 20px">
-        <h1 onclick="switchPage('mine')" style="cursor:pointer">‹ 我的活动足迹</h1>
+        <h1 onclick="switchPage('mine')" style="cursor: pointer">
+          ‹ 我的活动足迹
+        </h1>
       </div>
 
       <div class="filter-chips" id="footprintFilters">
@@ -1173,7 +1278,9 @@
     <!-- 我的证明页 -->
     <div id="page-certificates" class="page">
       <div class="header" style="padding-bottom: 20px">
-        <h1 onclick="switchPage('mine')" style="cursor:pointer">‹ 志愿服务证明</h1>
+        <h1 onclick="switchPage('mine')" style="cursor: pointer">
+          ‹ 志愿服务证明
+        </h1>
       </div>
 
       <div class="filter-chips" id="certFilters">
@@ -1189,7 +1296,9 @@
     <!-- 我的反馈页 -->
     <div id="page-feedbacklist" class="page">
       <div class="header" style="padding-bottom: 20px">
-        <h1 onclick="switchPage('mine')" style="cursor:pointer">‹ 我的活动反馈</h1>
+        <h1 onclick="switchPage('mine')" style="cursor: pointer">
+          ‹ 我的活动反馈
+        </h1>
       </div>
 
       <div id="feedbackList"></div>
@@ -1281,7 +1390,9 @@
             id="feedbackContent"
             placeholder="请分享您的活动感受和建议（选填）..."
           ></textarea>
-          <button class="feedback-submit" id="feedbackSubmitBtn">提交反馈</button>
+          <button class="feedback-submit" id="feedbackSubmitBtn">
+            提交反馈
+          </button>
         </div>
       </div>
     </div>
@@ -1377,6 +1488,7 @@
       const API = "/api";
       let currentUser = JSON.parse(localStorage.getItem("rj_user") || "null");
       let currentCategory = "all";
+      let currentUrgentFilter = "all";
       let activities = [];
       let myRegistrations = [];
       let selectedActivity = null;
@@ -1450,18 +1562,18 @@
       };
 
       function loadActivities() {
-        let url = `${API}/activities?pageSize=50`;
+        let url = `${API}/activities/client/list`;
         if (currentCategory !== "all") {
-          url += `&category=${currentCategory}`;
+          url += `?category=${currentCategory}`;
         }
 
         fetch(url)
           .then((res) => res.json())
           .then((data) => {
             if (data.success) {
-              activities = data.data.list;
+              activities = data.data;
               document.getElementById("activityCount").textContent =
-                `共${data.data.total}场`;
+                `共${activities.length}场`;
               renderActivityList();
             }
           });
@@ -1475,29 +1587,45 @@
           return;
         }
 
-        listEl.innerHTML = activities
-          .map((act) => {
-            const cat =
-              categoryConfig[act.category] || categoryConfig.party_activity;
-            const status = statusConfig[act.status] || statusConfig.upcoming;
-            const isFull = !act.hasQuota;
-            const isRegistered = myRegistrations.some(
-              (r) => r.activityId === act.id && r.status !== "cancelled",
-            );
+        let filteredActivities = activities;
 
-            return `
-          <div class="activity-card" data-id="${act.id}">
-            <div class="activity-banner ${cat.bannerClass}">
+        if (currentUrgentFilter === "urgent") {
+          filteredActivities = activities.filter(
+            (a) => a.isUrgent === 1 || a.isUrgent === true,
+          );
+        }
+
+        if (filteredActivities.length === 0) {
+          listEl.innerHTML =
+            '<div class="empty"><div class="icon">📭</div><div class="text">暂无活动</div></div>';
+          return;
+        }
+
+        const renderCard = (act) => {
+          const cat =
+            categoryConfig[act.category] || categoryConfig.party_activity;
+          const status = statusConfig[act.status] || statusConfig.upcoming;
+          const isFull = !act.hasQuota;
+          const isRegistered = myRegistrations.some(
+            (r) => r.activityId === act.id && r.status !== "cancelled",
+          );
+          const isUrgent = act.isUrgent === 1 || act.isUrgent === true;
+
+          return `
+          <div class="activity-card ${isUrgent ? "urgent-card" : ""}" data-id="${act.id}">
+            <div class="activity-banner ${cat.bannerClass} ${isUrgent ? "urgent-banner" : ""}">
               <span style="font-size: 40px;">${cat.icon}</span>
               <span class="activity-tag">${cat.label}</span>
+              ${isUrgent ? '<span class="urgent-badge">🚨 紧急</span>' : ""}
               <span class="activity-status">${status.label}</span>
             </div>
             <div class="activity-body">
-              <div class="activity-title">${act.title}</div>
+              <div class="activity-title">${isUrgent ? "🚨 " : ""}${act.title}${isUrgent ? '<span class="urgent-section-tag">紧急</span>' : ""}</div>
               <div class="activity-meta">
                 <span class="item">📅 ${formatTimeShort(act.startTime)}</span>
                 <span class="item">📍 ${act.location}</span>
               </div>
+              ${isUrgent && act.urgentReason ? `<div class="urgent-reason">🚨 ${act.urgentReason}</div>` : ""}
               <div class="activity-footer">
                 <div class="quota-info ${isFull ? "full" : ""}">
                   <span class="num">${act.registeredCount}</span>/${act.quota}人
@@ -1516,8 +1644,33 @@
             </div>
           </div>
         `;
-          })
-          .join("");
+        };
+
+        let html = "";
+
+        if (currentUrgentFilter === "all") {
+          const urgentActivities = filteredActivities.filter(
+            (a) => a.isUrgent === 1 || a.isUrgent === true,
+          );
+          const normalActivities = filteredActivities.filter(
+            (a) => !(a.isUrgent === 1 || a.isUrgent === true),
+          );
+
+          if (urgentActivities.length > 0) {
+            html += `<div class="urgent-list-section">`;
+            html += `<div class="urgent-list-title">🚨 紧急活动优先</div>`;
+            html += urgentActivities.map(renderCard).join("");
+            html += `</div>`;
+          }
+
+          if (normalActivities.length > 0) {
+            html += normalActivities.map(renderCard).join("");
+          }
+        } else {
+          html = filteredActivities.map(renderCard).join("");
+        }
+
+        listEl.innerHTML = html;
 
         document.querySelectorAll(".activity-card").forEach((card) => {
           card.addEventListener("click", () => {
@@ -1542,11 +1695,15 @@
         );
         const isCheckedIn = myReg && myReg.checkinStatus === "checked_in";
         const hasFeedback = myReg && !!myReg.feedbackId;
+        const isUrgent = act.isUrgent === 1 || act.isUrgent === true;
 
         document.getElementById("detailBanner").className =
-          "detail-banner " + cat.bannerClass;
+          "detail-banner " +
+          cat.bannerClass +
+          (isUrgent ? " urgent-banner" : "");
         document.getElementById("detailIcon").textContent = cat.icon;
-        document.getElementById("detailTitle").textContent = act.title;
+        document.getElementById("detailTitle").textContent =
+          (isUrgent ? "🚨 " : "") + act.title;
         document.getElementById("detailTime").textContent =
           `${formatTime(act.startTime)} ~ ${formatTime(act.endTime).split(" ")[1]}`;
         document.getElementById("detailLocation").textContent = act.location;
@@ -1556,6 +1713,24 @@
           act.targetAudience || "全体人员";
         document.getElementById("detailDesc").textContent =
           act.description || "暂无详细介绍";
+
+        const oldUrgentInfo = document.querySelector(".detail-urgent-info");
+        if (oldUrgentInfo) {
+          oldUrgentInfo.remove();
+        }
+
+        if (isUrgent) {
+          let urgentHtml = '<div class="detail-urgent-info">';
+          urgentHtml += '<div class="title">🚨 紧急活动</div>';
+          if (act.urgentReason) {
+            urgentHtml += `<div class="reason">${act.urgentReason}</div>`;
+          }
+          urgentHtml += "</div>";
+          const detailInfoEl = document.querySelector(".detail-info");
+          if (detailInfoEl) {
+            detailInfoEl.insertAdjacentHTML("beforebegin", urgentHtml);
+          }
+        }
 
         if (act.serviceHours && act.serviceHours > 0) {
           document.getElementById("detailHoursRow").style.display = "flex";
@@ -1567,7 +1742,8 @@
 
         const footerEl = document.getElementById("detailFooter");
         if (act.status === "completed") {
-          let footerHtml = '<button class="btn-primary" disabled style="flex:1;">活动已结束</button>';
+          let footerHtml =
+            '<button class="btn-primary" disabled style="flex:1;">活动已结束</button>';
           if (isCheckedIn && !hasFeedback) {
             footerHtml = `<button class="btn-secondary" onclick="openFeedbackModal(${act.id})">写反馈</button>
               <button class="btn-primary" disabled style="flex:1;">活动已结束</button>`;
@@ -1668,19 +1844,23 @@
           .then((data) => {
             if (data.success && data.data) {
               currentRating = data.data.rating;
-              document.getElementById("feedbackContent").value = data.data.content || "";
+              document.getElementById("feedbackContent").value =
+                data.data.content || "";
               updateRatingStars();
-              document.getElementById("feedbackSubmitBtn").textContent = "已提交反馈";
+              document.getElementById("feedbackSubmitBtn").textContent =
+                "已提交反馈";
               document.getElementById("feedbackSubmitBtn").disabled = true;
             } else {
-              document.getElementById("feedbackSubmitBtn").textContent = "提交反馈";
+              document.getElementById("feedbackSubmitBtn").textContent =
+                "提交反馈";
               document.getElementById("feedbackSubmitBtn").disabled = false;
             }
           });
 
         const act = activities.find((a) => a.id === activityId);
-        document.getElementById("feedbackModalTitle").textContent =
-          act ? `《${act.title}》活动反馈` : "活动反馈";
+        document.getElementById("feedbackModalTitle").textContent = act
+          ? `《${act.title}》活动反馈`
+          : "活动反馈";
 
         document.getElementById("detailModal").classList.remove("show");
         document.getElementById("feedbackModal").classList.add("show");
@@ -1790,7 +1970,8 @@
           return;
         }
 
-        contentEl.innerHTML = '<div class="empty"><div class="icon">⏳</div><div class="text">加载中...</div></div>';
+        contentEl.innerHTML =
+          '<div class="empty"><div class="icon">⏳</div><div class="text">加载中...</div></div>';
 
         fetch(`${API}/growth/${currentUser.id}`)
           .then((res) => res.json())
@@ -1812,35 +1993,46 @@
 
       function renderGrowthProfile(profile) {
         const contentEl = document.getElementById("growthContent");
-        const maxCount = Math.max(...profile.monthlyParticipation.map(m => m.count), 1);
-        const maxHours = Math.max(...profile.monthlyParticipation.map(m => m.hours), 1);
+        const maxCount = Math.max(
+          ...profile.monthlyParticipation.map((m) => m.count),
+          1,
+        );
+        const maxHours = Math.max(
+          ...profile.monthlyParticipation.map((m) => m.hours),
+          1,
+        );
 
-        const byCategoryHtml = profile.byCategory.map(cat => {
-          const cfg = categoryConfig[cat.category] || categoryConfig.party_activity;
-          return `
+        const byCategoryHtml = profile.byCategory
+          .map((cat) => {
+            const cfg =
+              categoryConfig[cat.category] || categoryConfig.party_activity;
+            return `
             <div class="category-card">
               <div class="cat-icon" style="background:${cfg.color}22;color:${cfg.color};">${cfg.icon}</div>
               <div class="cat-info">
-                <div class="num">${cat.count}场${cat.hours > 0 ? ' / ' + cat.hours + 'h' : ''}</div>
+                <div class="num">${cat.count}场${cat.hours > 0 ? " / " + cat.hours + "h" : ""}</div>
                 <div class="label">${cfg.label}</div>
               </div>
             </div>
           `;
-        }).join('');
+          })
+          .join("");
 
-        const monthBarsHtml = profile.monthlyParticipation.map(m => {
-          const h = (m.count / maxCount) * 100;
-          const hourH = (m.hours / maxHours) * 100;
-          return `
+        const monthBarsHtml = profile.monthlyParticipation
+          .map((m) => {
+            const h = (m.count / maxCount) * 100;
+            const hourH = (m.hours / maxHours) * 100;
+            return `
             <div class="chart-bar-wrapper">
               <div style="position:relative; width:100%; display:flex; justify-content:center; gap:2px; align-items:flex-end; height:120px;">
-                <div class="chart-bar" style="height:${h}%;">${m.count > 0 ? `<span class="chart-bar-value">${m.count}</span>` : ''}</div>
-                ${m.hours > 0 ? `<div class="chart-bar volunteer" style="height:${hourH}%;background:linear-gradient(180deg,#56ab2f,#a8e063);"></div>` : ''}
+                <div class="chart-bar" style="height:${h}%;">${m.count > 0 ? `<span class="chart-bar-value">${m.count}</span>` : ""}</div>
+                ${m.hours > 0 ? `<div class="chart-bar volunteer" style="height:${hourH}%;background:linear-gradient(180deg,#56ab2f,#a8e063);"></div>` : ""}
               </div>
               <span class="chart-bar-label">${formatMonth(m.month)}</span>
             </div>
           `;
-        }).join('');
+          })
+          .join("");
 
         contentEl.innerHTML = `
           <div class="growth-chart">
@@ -1893,7 +2085,7 @@
             </div>
             <div class="growth-detail-item">
               <span class="k">党员身份</span>
-              <span class="v">${profile.user.isPartyMember ? '共产党员' : '群众'}</span>
+              <span class="v">${profile.user.isPartyMember ? "共产党员" : "群众"}</span>
             </div>
             <div class="growth-detail-item">
               <span class="k">注册时间</span>
@@ -1912,9 +2104,12 @@
             '<div class="empty"><div class="icon">🔐</div><div class="text">登录后查看活动足迹</div></div>';
           return;
         }
-        listEl.innerHTML = '<div class="empty"><div class="icon">⏳</div><div class="text">加载中...</div></div>';
+        listEl.innerHTML =
+          '<div class="empty"><div class="icon">⏳</div><div class="text">加载中...</div></div>';
 
-        fetch(`${API}/growth/${currentUser.id}/footprints?type=${currentFootprintFilter}`)
+        fetch(
+          `${API}/growth/${currentUser.id}/footprints?type=${currentFootprintFilter}`,
+        )
           .then((res) => res.json())
           .then((data) => {
             if (data.success) {
@@ -1931,25 +2126,27 @@
           return;
         }
 
-        listEl.innerHTML = list.map(fp => {
-          const cat = categoryConfig[fp.category] || categoryConfig.party_activity;
-          let statusClass = "registered";
-          let statusText = "已报名";
+        listEl.innerHTML = list
+          .map((fp) => {
+            const cat =
+              categoryConfig[fp.category] || categoryConfig.party_activity;
+            let statusClass = "registered";
+            let statusText = "已报名";
 
-          if (fp.registrationStatus === "cancelled") {
-            statusClass = "cancelled";
-            statusText = "已取消";
-          } else if (fp.checkinStatus === "checked_in") {
-            statusClass = "checked";
-            statusText = "已签到";
-          } else if (fp.registrationStatus === "waitlist") {
-            statusClass = "waitlist";
-            statusText = "候补第" + (fp.waitlistOrder || '') + "位";
-          }
+            if (fp.registrationStatus === "cancelled") {
+              statusClass = "cancelled";
+              statusText = "已取消";
+            } else if (fp.checkinStatus === "checked_in") {
+              statusClass = "checked";
+              statusText = "已签到";
+            } else if (fp.registrationStatus === "waitlist") {
+              statusClass = "waitlist";
+              statusText = "候补第" + (fp.waitlistOrder || "") + "位";
+            }
 
-          const hasCert = fp.certificateStatus === "approved";
+            const hasCert = fp.certificateStatus === "approved";
 
-          return `
+            return `
           <div class="my-registration-card">
             <div class="my-reg-icon ${cat.iconClass}">${cat.icon}</div>
             <div class="my-reg-info">
@@ -1957,18 +2154,24 @@
               <div class="my-reg-meta">📅 ${formatTimeShort(fp.startTime)} · 📍 ${fp.location}</div>
               <div style="margin-bottom:4px;">
                 <span class="my-reg-status ${statusClass}">${statusText}</span>
-                ${fp.serviceHours ? `<span style="margin-left:8px;font-size:11px;color:#52c41a;">⏱️ +${fp.serviceHours}h</span>` : ''}
-                ${hasCert ? `<span class="my-reg-status certified" style="margin-left:8px;">📜 已获证明</span>` : ''}
-                ${fp.certificateStatus === "pending" ? `<span style="margin-left:8px;font-size:11px;color:#faad14;">⏳ 证明审核中</span>` : ''}
+                ${fp.serviceHours ? `<span style="margin-left:8px;font-size:11px;color:#52c41a;">⏱️ +${fp.serviceHours}h</span>` : ""}
+                ${hasCert ? `<span class="my-reg-status certified" style="margin-left:8px;">📜 已获证明</span>` : ""}
+                ${fp.certificateStatus === "pending" ? `<span style="margin-left:8px;font-size:11px;color:#faad14;">⏳ 证明审核中</span>` : ""}
               </div>
-              ${fp.rating ? `<div style="margin-bottom:4px;">${renderStars(fp.rating)} <span style="font-size:11px;color:#999;margin-left:4px;">我的评价</span></div>` : ''}
-              ${fp.checkinStatus === "checked_in" && !fp.feedbackId ? `
+              ${fp.rating ? `<div style="margin-bottom:4px;">${renderStars(fp.rating)} <span style="font-size:11px;color:#999;margin-left:4px;">我的评价</span></div>` : ""}
+              ${
+                fp.checkinStatus === "checked_in" && !fp.feedbackId
+                  ? `
                 <button class="btn-action" onclick="openFeedbackModal(${fp.activityId})" style="margin-top:4px;">写反馈</button>
-              ` : ''}
-              ${fp.feedbackContent ? `<div style="font-size:12px;color:#666;background:#fafafa;padding:6px 8px;border-radius:4px;margin-top:4px;">💬 "${fp.feedbackContent}"</div>` : ''}
+              `
+                  : ""
+              }
+              ${fp.feedbackContent ? `<div style="font-size:12px;color:#666;background:#fafafa;padding:6px 8px;border-radius:4px;margin-top:4px;">💬 "${fp.feedbackContent}"</div>` : ""}
             </div>
           </div>
-        `}).join('');
+        `;
+          })
+          .join("");
       }
 
       let currentCertFilter = "all";
@@ -1980,9 +2183,12 @@
             '<div class="empty"><div class="icon">🔐</div><div class="text">登录后查看证明</div></div>';
           return;
         }
-        listEl.innerHTML = '<div class="empty"><div class="icon">⏳</div><div class="text">加载中...</div></div>';
+        listEl.innerHTML =
+          '<div class="empty"><div class="icon">⏳</div><div class="text">加载中...</div></div>';
 
-        fetch(`${API}/certificates/user/${currentUser.id}?status=${currentCertFilter}`)
+        fetch(
+          `${API}/certificates/user/${currentUser.id}?status=${currentCertFilter}`,
+        )
           .then((res) => res.json())
           .then((data) => {
             if (data.success) {
@@ -1999,16 +2205,18 @@
           return;
         }
 
-        listEl.innerHTML = list.map(cert => {
-          const cat = categoryConfig[cert.category] || categoryConfig.party_activity;
-          const statusMap = {
-            pending: { label: "审核中", class: "pending" },
-            approved: { label: "已通过", class: "" },
-            rejected: { label: "已驳回", class: "rejected" }
-          };
-          const st = statusMap[cert.status] || statusMap.pending;
+        listEl.innerHTML = list
+          .map((cert) => {
+            const cat =
+              categoryConfig[cert.category] || categoryConfig.party_activity;
+            const statusMap = {
+              pending: { label: "审核中", class: "pending" },
+              approved: { label: "已通过", class: "" },
+              rejected: { label: "已驳回", class: "rejected" },
+            };
+            const st = statusMap[cert.status] || statusMap.pending;
 
-          return `
+            return `
           <div class="certificate-card" onclick="showCertDetail(${cert.id})">
             <div class="cert-header ${st.class}">
               <span class="cert-title">${cat.icon} ${cat.label}志愿服务证明</span>
@@ -2031,16 +2239,22 @@
                 <span class="label">生成时间</span>
                 <span class="value">${formatTime(cert.generatedAt)}</span>
               </div>
-              ${cert.approvedAt ? `
+              ${
+                cert.approvedAt
+                  ? `
               <div class="cert-row">
                 <span class="label">审核时间</span>
                 <span class="value">${formatTime(cert.approvedAt)}</span>
-              </div>` : ''}
-              ${cert.rejectReason ? `<div class="cert-reject">驳回原因：${cert.rejectReason}</div>` : ''}
+              </div>`
+                  : ""
+              }
+              ${cert.rejectReason ? `<div class="cert-reject">驳回原因：${cert.rejectReason}</div>` : ""}
               <div class="cert-no">证书编号：${cert.certificateNo}</div>
             </div>
           </div>
-        `}).join('');
+        `;
+          })
+          .join("");
       }
 
       function showCertDetail(id) {
@@ -2049,11 +2263,12 @@
           .then((data) => {
             if (data.success) {
               const cert = data.data;
-              const cat = categoryConfig[cert.category] || categoryConfig.party_activity;
+              const cat =
+                categoryConfig[cert.category] || categoryConfig.party_activity;
               const statusMap = {
                 pending: { label: "审核中", class: "pending" },
                 approved: { label: "已通过", class: "" },
-                rejected: { label: "已驳回", class: "rejected" }
+                rejected: { label: "已驳回", class: "rejected" },
               };
               const st = statusMap[cert.status] || statusMap.pending;
 
@@ -2074,12 +2289,12 @@
                   </div>
                   <div class="cert-row"><span class="label">活动时间</span><span class="value">${formatTime(cert.startTime)} ~ ${formatTime(cert.endTime)}</span></div>
                   <div class="cert-row"><span class="label">活动地点</span><span class="value">${cert.location}</span></div>
-                  <div class="cert-row"><span class="label">身份证号</span><span class="value">${cert.idCard || '-'}</span></div>
+                  <div class="cert-row"><span class="label">身份证号</span><span class="value">${cert.idCard || "-"}</span></div>
                   <div class="cert-row"><span class="label">联系电话</span><span class="value">${cert.phone}</span></div>
                   <div class="cert-row"><span class="label">证书编号</span><span class="value">${cert.certificateNo}</span></div>
-                  <div class="cert-row"><span class="label">生成日期</span><span class="value">${formatTime(cert.generatedAt).split(' ')[0]}</span></div>
-                  ${cert.approvedAt ? `<div class="cert-row"><span class="label">审核通过</span><span class="value">${cert.approver || '管理员'} · ${formatTime(cert.approvedAt).split(' ')[0]}</span></div>` : ''}
-                  ${cert.rejectReason ? `<div class="cert-reject">驳回原因：${cert.rejectReason}</div>` : ''}
+                  <div class="cert-row"><span class="label">生成日期</span><span class="value">${formatTime(cert.generatedAt).split(" ")[0]}</span></div>
+                  ${cert.approvedAt ? `<div class="cert-row"><span class="label">审核通过</span><span class="value">${cert.approver || "管理员"} · ${formatTime(cert.approvedAt).split(" ")[0]}</span></div>` : ""}
+                  ${cert.rejectReason ? `<div class="cert-reject">驳回原因：${cert.rejectReason}</div>` : ""}
                   <div style="text-align:center;margin-top:16px;padding-top:16px;border-top:1px solid #f5f5f5;">
                     <div style="font-size:12px;color:#bbb;">瑞净人家党建品牌活动平台</div>
                     <div style="font-size:24px;color:#c41e3a;margin-top:8px;opacity:0.3;">🏠</div>
@@ -2098,7 +2313,8 @@
             '<div class="empty"><div class="icon">🔐</div><div class="text">登录后查看反馈</div></div>';
           return;
         }
-        listEl.innerHTML = '<div class="empty"><div class="icon">⏳</div><div class="text">加载中...</div></div>';
+        listEl.innerHTML =
+          '<div class="empty"><div class="icon">⏳</div><div class="text">加载中...</div></div>';
 
         fetch(`${API}/feedback/user/${currentUser.id}`)
           .then((res) => res.json())
@@ -2117,9 +2333,13 @@
           return;
         }
 
-        listEl.innerHTML = `<div style="padding:0 16px;">` + list.map(fb => {
-          const cat = categoryConfig[fb.category] || categoryConfig.party_activity;
-          return `
+        listEl.innerHTML =
+          `<div style="padding:0 16px;">` +
+          list
+            .map((fb) => {
+              const cat =
+                categoryConfig[fb.category] || categoryConfig.party_activity;
+              return `
           <div class="feedback-list-item">
             <div class="feedback-list-header">
               <div>
@@ -2128,9 +2348,12 @@
               </div>
               <span class="feedback-list-date">${formatTimeShort(fb.createdAt)}</span>
             </div>
-            ${fb.content ? `<div class="feedback-list-content">${fb.content}</div>` : ''}
+            ${fb.content ? `<div class="feedback-list-content">${fb.content}</div>` : ""}
           </div>
-        `}).join('') + `</div>`;
+        `;
+            })
+            .join("") +
+          `</div>`;
       }
 
       function loadCheckinPage() {
@@ -2141,12 +2364,13 @@
           return;
         }
 
-        fetch(`${API}/activities?status=ongoing&pageSize=20`)
+        fetch(`${API}/activities?status=ongoing&pageSize=20&clientVisible=true`)
           .then((res) => res.json())
           .then((data) => {
             if (data.success) {
               const select = document.getElementById("checkinActivitySelect");
-              const ongoingActivities = data.data.list.filter(
+              const list = data.data.list || data.data;
+              const ongoingActivities = list.filter(
                 (a) => a.status === "upcoming" || a.status === "ongoing",
               );
 
@@ -2367,13 +2591,17 @@
           document.getElementById("detailModal").classList.remove("show");
         });
 
-        document.getElementById("feedbackClose").addEventListener("click", () => {
-          document.getElementById("feedbackModal").classList.remove("show");
-        });
+        document
+          .getElementById("feedbackClose")
+          .addEventListener("click", () => {
+            document.getElementById("feedbackModal").classList.remove("show");
+          });
 
-        document.getElementById("certDetailClose").addEventListener("click", () => {
-          document.getElementById("certDetailModal").classList.remove("show");
-        });
+        document
+          .getElementById("certDetailClose")
+          .addEventListener("click", () => {
+            document.getElementById("certDetailModal").classList.remove("show");
+          });
 
         document.getElementById("loginClose").addEventListener("click", () => {
           document.getElementById("loginModal").classList.remove("show");
@@ -2397,28 +2625,56 @@
             document.getElementById("checkinBtn").disabled = !this.value;
           });
 
-        document.getElementById("feedbackSubmitBtn").addEventListener("click", submitFeedback);
+        document
+          .getElementById("feedbackSubmitBtn")
+          .addEventListener("click", submitFeedback);
         initRatingStars();
 
-        document.getElementById("footprintFilters").addEventListener("click", (e) => {
-          const chip = e.target.closest(".filter-chip");
-          if (!chip) return;
-          document.querySelectorAll("#footprintFilters .filter-chip").forEach(c => c.classList.remove("active"));
-          chip.classList.add("active");
-          currentFootprintFilter = chip.dataset.filter;
-          loadFootprints();
-        });
+        document
+          .getElementById("urgentFilterChips")
+          .addEventListener("click", (e) => {
+            const chip = e.target.closest(".filter-chip");
+            if (!chip) return;
+            document
+              .querySelectorAll("#urgentFilterChips .filter-chip")
+              .forEach((c) => c.classList.remove("active"));
+            chip.classList.add("active");
+            currentUrgentFilter = chip.dataset.urgent;
+            renderActivityList();
+          });
 
-        document.getElementById("certFilters").addEventListener("click", (e) => {
-          const chip = e.target.closest(".filter-chip");
-          if (!chip) return;
-          document.querySelectorAll("#certFilters .filter-chip").forEach(c => c.classList.remove("active"));
-          chip.classList.add("active");
-          currentCertFilter = chip.dataset.filter;
-          loadCertificates();
-        });
+        document
+          .getElementById("footprintFilters")
+          .addEventListener("click", (e) => {
+            const chip = e.target.closest(".filter-chip");
+            if (!chip) return;
+            document
+              .querySelectorAll("#footprintFilters .filter-chip")
+              .forEach((c) => c.classList.remove("active"));
+            chip.classList.add("active");
+            currentFootprintFilter = chip.dataset.filter;
+            loadFootprints();
+          });
 
-        ["detailModal", "loginModal", "feedbackModal", "certDetailModal"].forEach((id) => {
+        document
+          .getElementById("certFilters")
+          .addEventListener("click", (e) => {
+            const chip = e.target.closest(".filter-chip");
+            if (!chip) return;
+            document
+              .querySelectorAll("#certFilters .filter-chip")
+              .forEach((c) => c.classList.remove("active"));
+            chip.classList.add("active");
+            currentCertFilter = chip.dataset.filter;
+            loadCertificates();
+          });
+
+        [
+          "detailModal",
+          "loginModal",
+          "feedbackModal",
+          "certDetailModal",
+        ].forEach((id) => {
           document.getElementById(id).addEventListener("click", (e) => {
             if (e.target.id === id) {
               document.getElementById(id).classList.remove("show");

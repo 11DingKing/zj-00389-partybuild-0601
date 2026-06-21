@@ -106,6 +106,20 @@ router.post("/", (req: Request, res: Response) => {
     if (!activity) {
       return { error: { status: 404, message: "活动不存在" } };
     }
+    if ((activity as any).auditStatus !== "approved") {
+      const statusMap: Record<string, string> = {
+        draft: "草稿",
+        pending: "待审核",
+        rejected: "已驳回",
+      };
+      const statusText = statusMap[(activity as any).auditStatus] || "审核中";
+      return {
+        error: {
+          status: 400,
+          message: `该活动当前处于「${statusText}」状态，暂不可报名`,
+        },
+      };
+    }
 
     const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userIdNum);
     if (!user) {

@@ -105,4 +105,58 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_certificate_status ON volunteer_certificates(status);
 `);
 
+const columns = db.prepare("PRAGMA table_info(activities)").all() as any[];
+const columnNames = columns.map((c) => c.name);
+
+if (!columnNames.includes("auditStatus")) {
+  try {
+    db.exec(`
+      ALTER TABLE activities ADD COLUMN auditStatus TEXT DEFAULT 'approved';
+      ALTER TABLE activities ADD COLUMN rejectReason TEXT;
+      ALTER TABLE activities ADD COLUMN isUrgent INTEGER DEFAULT 0;
+      ALTER TABLE activities ADD COLUMN urgentReason TEXT;
+      ALTER TABLE activities ADD COLUMN auditNote TEXT;
+    `);
+    console.log("✅ 活动表迁移完成：已添加审核字段");
+  } catch (e: any) {
+    console.log("⚠️ 迁移字段时警告（可能已存在）：", e.message);
+  }
+}
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS activity_audit_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    activityId INTEGER NOT NULL,
+    action TEXT NOT NULL,
+    operatorName TEXT NOT NULL,
+    operatorRole TEXT NOT NULL,
+    reason TEXT,
+    note TEXT,
+    createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (activityId) REFERENCES activities(id) ON DELETE CASCADE
+  );
+`);
+
+try {
+  db.prepare(
+    "CREATE INDEX IF NOT EXISTS idx_activities_audit_status ON activities(auditStatus)",
+  ).run();
+} catch (e: any) {
+  console.log("⚠️ 创建索引时警告：", e.message);
+}
+try {
+  db.prepare(
+    "CREATE INDEX IF NOT EXISTS idx_activities_is_urgent ON activities(isUrgent)",
+  ).run();
+} catch (e: any) {
+  console.log("⚠️ 创建索引时警告：", e.message);
+}
+try {
+  db.prepare(
+    "CREATE INDEX IF NOT EXISTS idx_audit_records_activity ON activity_audit_records(activityId)",
+  ).run();
+} catch (e: any) {
+  console.log("⚠️ 创建索引时警告：", e.message);
+}
+
 export default db;

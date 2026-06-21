@@ -87,19 +87,154 @@
       }
       .stat-cards {
         display: grid;
-        grid-template-columns: repeat(6, 1fr);
+        grid-template-columns: repeat(8, 1fr);
         gap: 16px;
         margin-bottom: 24px;
       }
+      @media (max-width: 1680px) {
+        .stat-cards {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
       @media (max-width: 1280px) {
         .stat-cards {
-          grid-template-columns: repeat(3, 1fr);
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      @media (max-width: 960px) {
+        .stat-cards {
+          grid-template-columns: repeat(2, 1fr);
         }
       }
       @media (max-width: 768px) {
         .stat-cards {
           grid-template-columns: repeat(2, 1fr);
         }
+      }
+      .timeline {
+        position: relative;
+        padding-left: 24px;
+      }
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 6px;
+        top: 4px;
+        bottom: 4px;
+        width: 2px;
+        background: #e8e8e8;
+      }
+      .timeline-item {
+        position: relative;
+        padding-bottom: 20px;
+      }
+      .timeline-item::before {
+        content: "";
+        position: absolute;
+        left: -22px;
+        top: 4px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #c41e3a;
+        border: 2px solid white;
+        box-shadow: 0 0 0 2px #c41e3a;
+      }
+      .timeline-item.info::before {
+        background: #1890ff;
+        box-shadow: 0 0 0 2px #1890ff;
+      }
+      .timeline-item.success::before {
+        background: #52c41a;
+        box-shadow: 0 0 0 2px #52c41a;
+      }
+      .timeline-item.warning::before {
+        background: #faad14;
+        box-shadow: 0 0 0 2px #faad14;
+      }
+      .timeline-item.error::before {
+        background: #ff4d4f;
+        box-shadow: 0 0 0 2px #ff4d4f;
+      }
+      .timeline-time {
+        font-size: 12px;
+        color: #999;
+        margin-bottom: 4px;
+      }
+      .timeline-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 4px;
+      }
+      .timeline-content {
+        font-size: 13px;
+        color: #666;
+        line-height: 1.6;
+      }
+      .timeline-operator {
+        font-size: 12px;
+        color: #999;
+        margin-top: 4px;
+      }
+      .reject-reason {
+        background: #fff1f0;
+        border: 1px solid #ffccc7;
+        border-radius: 4px;
+        padding: 6px 10px;
+        margin-top: 6px;
+        font-size: 12px;
+        color: #cf1322;
+      }
+      .btn-success {
+        background: #52c41a;
+        color: white;
+        border-color: #52c41a;
+      }
+      .btn-success:hover {
+        background: #73d13d;
+        border-color: #73d13d;
+        color: white;
+      }
+      .btn-warning {
+        background: #faad14;
+        color: white;
+        border-color: #faad14;
+      }
+      .btn-warning:hover {
+        background: #ffc53d;
+        border-color: #ffc53d;
+        color: white;
+      }
+      .btn-info {
+        background: #1890ff;
+        color: white;
+        border-color: #1890ff;
+      }
+      .btn-info:hover {
+        background: #40a9ff;
+        border-color: #40a9ff;
+        color: white;
+      }
+      .btn-purple {
+        background: #722ed1;
+        color: white;
+        border-color: #722ed1;
+      }
+      .btn-purple:hover {
+        background: #9254de;
+        border-color: #9254de;
+        color: white;
+      }
+      .urgent-icon {
+        color: #ff4d4f;
+        font-size: 16px;
+        cursor: help;
+      }
+      .audit-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
       }
       .stat-card {
         background: white;
@@ -481,6 +616,13 @@
         cancelled: { label: "已取消", tagClass: "tag-error" },
       };
 
+      const auditStatusMap = {
+        draft: { label: "草稿", tagClass: "tag-default" },
+        pending: { label: "待审核", tagClass: "tag-warning" },
+        approved: { label: "已通过", tagClass: "tag-success" },
+        rejected: { label: "已驳回", tagClass: "tag-error" },
+      };
+
       function App() {
         const [activeMenu, setActiveMenu] = useState("dashboard");
 
@@ -661,6 +803,32 @@
             React.createElement(
               "div",
               { className: "stat-card" },
+              React.createElement("div", { className: "label" }, "待审核活动"),
+              React.createElement(
+                "div",
+                { className: "value" },
+                stats.pendingAuditCount || 0,
+              ),
+              React.createElement(
+                "div",
+                { className: "trend" },
+                "需要及时处理",
+              ),
+            ),
+            React.createElement(
+              "div",
+              { className: "stat-card" },
+              React.createElement("div", { className: "label" }, "紧急活动"),
+              React.createElement(
+                "div",
+                { className: "value" },
+                stats.urgentCount || 0,
+              ),
+              React.createElement("div", { className: "trend" }, "优先展示中"),
+            ),
+            React.createElement(
+              "div",
+              { className: "stat-card" },
               React.createElement(
                 "div",
                 { className: "label" },
@@ -778,10 +946,16 @@
                   null,
                   React.createElement("th", null, "活动名称"),
                   React.createElement("th", null, "类型"),
+                  React.createElement(
+                    "th",
+                    { style: { width: 40, textAlign: "center" } },
+                    "紧急",
+                  ),
                   React.createElement("th", null, "时间"),
                   React.createElement("th", null, "地点"),
                   React.createElement("th", null, "名额"),
                   React.createElement("th", null, "已报名"),
+                  React.createElement("th", null, "审核状态"),
                   React.createElement("th", null, "状态"),
                   React.createElement("th", null, "操作"),
                 ),
@@ -798,7 +972,7 @@
                       null,
                       React.createElement(
                         "td",
-                        { colSpan: 8, className: "empty" },
+                        { colSpan: 10, className: "empty" },
                         "暂无数据",
                       ),
                     ),
@@ -1156,6 +1330,8 @@
       function ActivityRow({ activity }) {
         const catInfo = categoryMap[activity.category] || {};
         const statusInfo = statusMap[activity.status] || {};
+        const auditInfo =
+          auditStatusMap[activity.auditStatus] || auditStatusMap.draft;
         return React.createElement(
           "tr",
           { key: activity.id },
@@ -1171,12 +1347,35 @@
           ),
           React.createElement(
             "td",
+            { style: { textAlign: "center" } },
+            activity.isUrgent
+              ? React.createElement(
+                  "span",
+                  {
+                    className: "urgent-icon",
+                    title: activity.urgentReason || "紧急活动",
+                  },
+                  "🚨",
+                )
+              : "",
+          ),
+          React.createElement(
+            "td",
             null,
             dayjs(activity.startTime).format("MM-DD HH:mm"),
           ),
           React.createElement("td", null, activity.location),
           React.createElement("td", null, activity.quota),
           React.createElement("td", null, activity.registeredCount || 0),
+          React.createElement(
+            "td",
+            null,
+            React.createElement(
+              "span",
+              { className: `tag ${auditInfo.tagClass}` },
+              auditInfo.label,
+            ),
+          ),
           React.createElement(
             "td",
             null,
@@ -1200,6 +1399,8 @@
         const [page, setPage] = useState(1);
         const [category, setCategory] = useState("all");
         const [status, setStatus] = useState("all");
+        const [auditStatus, setAuditStatus] = useState("all");
+        const [isUrgentFilter, setIsUrgentFilter] = useState("all");
         const [modalVisible, setModalVisible] = useState(false);
         const [editingActivity, setEditingActivity] = useState(null);
         const [formData, setFormData] = useState({
@@ -1213,24 +1414,47 @@
           targetAudience: "",
           serviceHours: 0,
           status: "upcoming",
+          auditStatus: "draft",
+          isUrgent: false,
+          urgentReason: "",
         });
+        const [auditRecordsModal, setAuditRecordsModal] = useState(false);
+        const [auditRecords, setAuditRecords] = useState([]);
+        const [auditRecordsActivityTitle, setAuditRecordsActivityTitle] =
+          useState("");
+        const [rejectModal, setRejectModal] = useState(false);
+        const [rejectActivityId, setRejectActivityId] = useState(null);
+        const [rejectReason, setRejectReason] = useState("");
+        const [toggleUrgentModal, setToggleUrgentModal] = useState(false);
+        const [toggleUrgentActivity, setToggleUrgentActivity] = useState(null);
+        const [toggleUrgentReason, setToggleUrgentReason] = useState("");
+
+        const operatorName = "管理员";
+        const operatorRole = "admin";
 
         const loadData = () => {
-          fetch(
-            `${API}/activities?page=${page}&pageSize=10&category=${category}&status=${status}`,
-          )
+          const qs = new URLSearchParams({
+            page,
+            pageSize: 10,
+          });
+          if (category !== "all") qs.append("category", category);
+          if (status !== "all") qs.append("status", status);
+          if (auditStatus !== "all") qs.append("auditStatus", auditStatus);
+          if (isUrgentFilter === "urgent") qs.append("isUrgent", "true");
+
+          fetch(`${API}/activities?${qs.toString()}`)
             .then((res) => res.json())
             .then((data) => {
               if (data.success) {
-                setActivities(data.data.list);
-                setTotal(data.data.total);
+                setActivities(data.data.list || []);
+                setTotal(data.data.total || 0);
               }
             });
         };
 
         useEffect(() => {
           loadData();
-        }, [page, category, status]);
+        }, [page, category, status, auditStatus, isUrgentFilter]);
 
         const handleSubmit = () => {
           const url = editingActivity
@@ -1381,6 +1605,180 @@
             });
         };
 
+        const handleSubmitAudit = (id) => {
+          Modal.confirm({
+            title: "提交审核",
+            content: "确定将此活动提交审核吗？提交后将无法修改内容。",
+            onOk: () => {
+              fetch(`${API}/activities/${id}/submit`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ operatorName, operatorRole }),
+              })
+                .then((res) => res.json())
+                .then((data) => {
+                  if (data.success) {
+                    message.success("已提交审核");
+                    loadData();
+                  } else {
+                    message.error(data.message || "操作失败");
+                  }
+                });
+            },
+          });
+        };
+
+        const handleApprove = (id) => {
+          Modal.confirm({
+            title: "审核通过",
+            content: "确认通过该活动审核？",
+            onOk: () => {
+              fetch(`${API}/activities/${id}/approve`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ operatorName, operatorRole, note: "" }),
+              })
+                .then((res) => res.json())
+                .then((data) => {
+                  if (data.success) {
+                    message.success("审核通过");
+                    loadData();
+                  } else {
+                    message.error(data.message || "操作失败");
+                  }
+                });
+            },
+          });
+        };
+
+        const handleOpenReject = (id) => {
+          setRejectActivityId(id);
+          setRejectReason("");
+          setRejectModal(true);
+        };
+
+        const handleDoReject = () => {
+          if (!rejectReason.trim()) {
+            message.warning("请填写驳回原因");
+            return;
+          }
+          fetch(`${API}/activities/${rejectActivityId}/reject`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              reason: rejectReason,
+              operatorName,
+              operatorRole,
+            }),
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) {
+                message.success("已驳回");
+                setRejectModal(false);
+                loadData();
+              } else {
+                message.error(data.message || "操作失败");
+              }
+            });
+        };
+
+        const handleToggleUrgent = (activity) => {
+          setToggleUrgentActivity(activity);
+          if (activity.isUrgent) {
+            Modal.confirm({
+              title: "取消紧急",
+              content: "确定要取消该活动的紧急标记吗？",
+              onOk: () => {
+                fetch(`${API}/activities/${activity.id}/toggle-urgent`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    isUrgent: false,
+                    urgentReason: "",
+                    operatorName,
+                    operatorRole,
+                  }),
+                })
+                  .then((res) => res.json())
+                  .then((data) => {
+                    if (data.success) {
+                      message.success("已取消紧急标记");
+                      loadData();
+                    } else {
+                      message.error(data.message || "操作失败");
+                    }
+                  });
+              },
+            });
+          } else {
+            setToggleUrgentReason("");
+            setToggleUrgentModal(true);
+          }
+        };
+
+        const handleDoToggleUrgent = () => {
+          if (!toggleUrgentReason.trim()) {
+            message.warning("请填写紧急原因");
+            return;
+          }
+          fetch(`${API}/activities/${toggleUrgentActivity.id}/toggle-urgent`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              isUrgent: true,
+              urgentReason: toggleUrgentReason,
+              operatorName,
+              operatorRole,
+            }),
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) {
+                message.success("已设置为紧急活动");
+                setToggleUrgentModal(false);
+                loadData();
+              } else {
+                message.error(data.message || "操作失败");
+              }
+            });
+        };
+
+        const handleViewAuditRecords = (activity) => {
+          setAuditRecordsActivityTitle(activity.title);
+          setAuditRecords([]);
+          setAuditRecordsModal(true);
+          fetch(`${API}/activities/${activity.id}/audit-records`)
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.success) {
+                setAuditRecords(data.data || []);
+              }
+            });
+        };
+
+        const getAuditRecordTypeClass = (type) => {
+          const map = {
+            create: "",
+            submit: "warning",
+            approve: "success",
+            reject: "error",
+            resubmit: "warning",
+          };
+          return map[type] || "info";
+        };
+
+        const getAuditRecordTypeLabel = (type) => {
+          const map = {
+            create: "创建活动",
+            submit: "提交审核",
+            approve: "审核通过",
+            reject: "审核驳回",
+            resubmit: "重新提交审核",
+          };
+          return map[type] || type;
+        };
+
         const openCreateModal = () => {
           setEditingActivity(null);
           setFormData({
@@ -1397,6 +1795,9 @@
             targetAudience: "",
             serviceHours: 0,
             status: "upcoming",
+            auditStatus: "draft",
+            isUrgent: false,
+            urgentReason: "",
           });
           setModalVisible(true);
         };
@@ -1407,6 +1808,8 @@
             ...activity,
             startTime: dayjs(activity.startTime).format("YYYY-MM-DDTHH:mm"),
             endTime: dayjs(activity.endTime).format("YYYY-MM-DDTHH:mm"),
+            isUrgent: activity.isUrgent || false,
+            urgentReason: activity.urgentReason || "",
           });
           setModalVisible(true);
         };
@@ -1418,7 +1821,11 @@
             "div",
             { className: "page-header" },
             React.createElement("h2", null, "活动管理"),
-            React.createElement("p", null, "管理党建活动的发布、编辑和删除"),
+            React.createElement(
+              "p",
+              null,
+              "管理党建活动的发布、编辑、审核和紧急标记",
+            ),
           ),
           React.createElement(
             "div",
@@ -1459,6 +1866,22 @@
               "select",
               {
                 className: "btn",
+                value: auditStatus,
+                onChange: (e) => {
+                  setAuditStatus(e.target.value);
+                  setPage(1);
+                },
+              },
+              React.createElement("option", { value: "all" }, "全部审核状态"),
+              React.createElement("option", { value: "draft" }, "草稿"),
+              React.createElement("option", { value: "pending" }, "待审核"),
+              React.createElement("option", { value: "approved" }, "已通过"),
+              React.createElement("option", { value: "rejected" }, "已驳回"),
+            ),
+            React.createElement(
+              "select",
+              {
+                className: "btn",
                 value: status,
                 onChange: (e) => {
                   setStatus(e.target.value);
@@ -1469,6 +1892,19 @@
               React.createElement("option", { value: "upcoming" }, "未开始"),
               React.createElement("option", { value: "ongoing" }, "进行中"),
               React.createElement("option", { value: "completed" }, "已结束"),
+            ),
+            React.createElement(
+              "select",
+              {
+                className: "btn",
+                value: isUrgentFilter,
+                onChange: (e) => {
+                  setIsUrgentFilter(e.target.value);
+                  setPage(1);
+                },
+              },
+              React.createElement("option", { value: "all" }, "全部紧急"),
+              React.createElement("option", { value: "urgent" }, "仅紧急"),
             ),
             React.createElement("div", { className: "spacer" }),
             React.createElement(
@@ -1489,12 +1925,18 @@
                 React.createElement(
                   "tr",
                   null,
+                  React.createElement(
+                    "th",
+                    { style: { width: 40, textAlign: "center" } },
+                    "紧急",
+                  ),
                   React.createElement("th", null, "活动名称"),
                   React.createElement("th", null, "类型"),
                   React.createElement("th", null, "开始时间"),
                   React.createElement("th", null, "地点"),
                   React.createElement("th", null, "名额"),
                   React.createElement("th", null, "报名/候补"),
+                  React.createElement("th", null, "审核状态"),
                   React.createElement("th", null, "状态"),
                   React.createElement("th", null, "操作"),
                 ),
@@ -1502,96 +1944,212 @@
               React.createElement(
                 "tbody",
                 null,
-                activities.map((act) => {
-                  const catInfo = categoryMap[act.category] || {};
-                  const statusInfo = statusMap[act.status] || {};
-                  return React.createElement(
-                    "tr",
-                    { key: act.id },
-                    React.createElement("td", null, act.title),
-                    React.createElement(
-                      "td",
+                activities.length === 0
+                  ? React.createElement(
+                      "tr",
                       null,
                       React.createElement(
-                        "span",
-                        { className: `tag ${catInfo.tagClass}` },
-                        catInfo.label,
+                        "td",
+                        { colSpan: 10, className: "empty" },
+                        "暂无数据",
                       ),
-                    ),
-                    React.createElement(
-                      "td",
-                      null,
-                      dayjs(act.startTime).format("YYYY-MM-DD HH:mm"),
-                    ),
-                    React.createElement("td", null, act.location),
-                    React.createElement("td", null, act.quota + "人"),
-                    React.createElement(
-                      "td",
-                      null,
-                      act.registeredCount + "/" + act.quota,
-                      act.waitlistCount > 0 &&
+                    )
+                  : activities.map((act) => {
+                      const catInfo = categoryMap[act.category] || {};
+                      const statusInfo = statusMap[act.status] || {};
+                      const auditInfo =
+                        auditStatusMap[act.auditStatus] || auditStatusMap.draft;
+                      return React.createElement(
+                        React.Fragment,
+                        { key: act.id },
                         React.createElement(
-                          "span",
-                          { style: { color: "#faad14", marginLeft: 8 } },
-                          `(候补${act.waitlistCount})`,
-                        ),
-                    ),
-                    React.createElement(
-                      "td",
-                      null,
-                      React.createElement(
-                        "span",
-                        { className: `tag ${statusInfo.tagClass}` },
-                        statusInfo.label,
-                      ),
-                    ),
-                    React.createElement(
-                      "td",
-                      null,
-                      React.createElement(
-                        Space,
-                        { size: 8 },
-                        React.createElement(
-                          "button",
-                          {
-                            className: "btn-link",
-                            onClick: () => openEditModal(act),
-                          },
-                          "编辑",
-                        ),
-                        act.status === "completed"
-                          ? React.createElement(
-                              "button",
+                          "tr",
+                          null,
+                          React.createElement(
+                            "td",
+                            { style: { textAlign: "center" } },
+                            act.isUrgent
+                              ? React.createElement(
+                                  "span",
+                                  {
+                                    className: "urgent-icon",
+                                    title: act.urgentReason || "紧急活动",
+                                  },
+                                  "🚨",
+                                )
+                              : "",
+                          ),
+                          React.createElement("td", null, act.title),
+                          React.createElement(
+                            "td",
+                            null,
+                            React.createElement(
+                              "span",
+                              { className: `tag ${catInfo.tagClass}` },
+                              catInfo.label,
+                            ),
+                          ),
+                          React.createElement(
+                            "td",
+                            null,
+                            dayjs(act.startTime).format("YYYY-MM-DD HH:mm"),
+                          ),
+                          React.createElement("td", null, act.location),
+                          React.createElement("td", null, act.quota + "人"),
+                          React.createElement(
+                            "td",
+                            null,
+                            act.registeredCount + "/" + act.quota,
+                            act.waitlistCount > 0 &&
+                              React.createElement(
+                                "span",
+                                { style: { color: "#faad14", marginLeft: 8 } },
+                                `(候补${act.waitlistCount})`,
+                              ),
+                          ),
+                          React.createElement(
+                            "td",
+                            null,
+                            React.createElement(
+                              "span",
                               {
-                                className: "btn-link",
-                                style: { color: "#722ed1" },
-                                onClick: () => handleGenerateCert(act.id),
+                                className: `tag ${auditInfo.tagClass} audit-tag`,
                               },
-                              "📜 生成证明",
+                              auditInfo.label,
+                            ),
+                          ),
+                          React.createElement(
+                            "td",
+                            null,
+                            React.createElement(
+                              "span",
+                              { className: `tag ${statusInfo.tagClass}` },
+                              statusInfo.label,
+                            ),
+                          ),
+                          React.createElement(
+                            "td",
+                            null,
+                            React.createElement(
+                              Space,
+                              { size: 4, wrap: true },
+                              (act.auditStatus === "draft" ||
+                                act.auditStatus === "rejected") &&
+                                React.createElement(
+                                  "button",
+                                  {
+                                    className: "btn btn-success btn-sm",
+                                    onClick: () => handleSubmitAudit(act.id),
+                                    style: { marginRight: 4 },
+                                  },
+                                  "提交审核",
+                                ),
+                              act.auditStatus === "pending" &&
+                                React.createElement(
+                                  React.Fragment,
+                                  null,
+                                  React.createElement(
+                                    "button",
+                                    {
+                                      className: "btn btn-success btn-sm",
+                                      onClick: () => handleApprove(act.id),
+                                      style: { marginRight: 4 },
+                                    },
+                                    "通过",
+                                  ),
+                                  React.createElement(
+                                    "button",
+                                    {
+                                      className: "btn btn-sm",
+                                      style: {
+                                        background: "#ff4d4f",
+                                        color: "white",
+                                        borderColor: "#ff4d4f",
+                                        marginRight: 4,
+                                      },
+                                      onClick: () => handleOpenReject(act.id),
+                                    },
+                                    "驳回",
+                                  ),
+                                ),
+                              React.createElement(
+                                "button",
+                                {
+                                  className:
+                                    "btn btn-sm " +
+                                    (act.isUrgent ? "btn-info" : "btn-warning"),
+                                  onClick: () => handleToggleUrgent(act),
+                                  style: { marginRight: 4 },
+                                },
+                                act.isUrgent ? "取消紧急" : "设为紧急",
+                              ),
+                              React.createElement(
+                                "button",
+                                {
+                                  className: "btn btn-purple btn-sm",
+                                  onClick: () => handleViewAuditRecords(act),
+                                  style: { marginRight: 4 },
+                                },
+                                "审核记录",
+                              ),
+                              React.createElement(
+                                "button",
+                                {
+                                  className: "btn-link",
+                                  onClick: () => openEditModal(act),
+                                  style: { marginRight: 4 },
+                                },
+                                "编辑",
+                              ),
+                              act.status === "completed" &&
+                                React.createElement(
+                                  "button",
+                                  {
+                                    className: "btn-link",
+                                    style: { color: "#722ed1", marginRight: 4 },
+                                    onClick: () => handleGenerateCert(act.id),
+                                  },
+                                  "📜证明",
+                                ),
+                              React.createElement(
+                                "button",
+                                {
+                                  className: "btn-link",
+                                  style: { color: "#faad14", marginRight: 4 },
+                                  onClick: () => handleViewFeedback(act.id),
+                                },
+                                "⭐反馈",
+                              ),
+                              React.createElement(
+                                "button",
+                                {
+                                  className: "btn-link",
+                                  style: { color: "#ff4d4f" },
+                                  onClick: () => handleDelete(act.id),
+                                },
+                                "删除",
+                              ),
+                            ),
+                          ),
+                        ),
+                        act.auditStatus === "rejected" && act.rejectReason
+                          ? React.createElement(
+                              "tr",
+                              null,
+                              React.createElement("td"),
+                              React.createElement(
+                                "td",
+                                { colSpan: 9 },
+                                React.createElement(
+                                  "div",
+                                  { className: "reject-reason" },
+                                  "⚠️ 驳回原因：" + act.rejectReason,
+                                ),
+                              ),
                             )
                           : null,
-                        React.createElement(
-                          "button",
-                          {
-                            className: "btn-link",
-                            style: { color: "#faad14" },
-                            onClick: () => handleViewFeedback(act.id),
-                          },
-                          "⭐ 反馈",
-                        ),
-                        React.createElement(
-                          "button",
-                          {
-                            className: "btn-link",
-                            style: { color: "#ff4d4f" },
-                            onClick: () => handleDelete(act.id),
-                          },
-                          "删除",
-                        ),
-                      ),
-                    ),
-                  );
-                }),
+                      );
+                    }),
               ),
             ),
             React.createElement(
@@ -1756,24 +2314,73 @@
                   ),
                   React.createElement(
                     "div",
-                    { className: "form-item" },
+                    { className: "form-row" },
                     React.createElement(
-                      "label",
-                      null,
+                      "div",
+                      { className: "form-item" },
                       React.createElement(
-                        "span",
-                        { className: "required" },
-                        "*",
+                        "label",
+                        null,
+                        React.createElement(
+                          "span",
+                          { className: "required" },
+                          "*",
+                        ),
+                        "活动地点",
                       ),
-                      "活动地点",
+                      React.createElement("input", {
+                        value: formData.location,
+                        onChange: (e) =>
+                          setFormData({
+                            ...formData,
+                            location: e.target.value,
+                          }),
+                        placeholder: "请输入活动地点",
+                      }),
                     ),
-                    React.createElement("input", {
-                      value: formData.location,
-                      onChange: (e) =>
-                        setFormData({ ...formData, location: e.target.value }),
-                      placeholder: "请输入活动地点",
-                    }),
+                    React.createElement(
+                      "div",
+                      { className: "form-item" },
+                      React.createElement("label", null, "是否紧急活动"),
+                      React.createElement(
+                        "select",
+                        {
+                          value: formData.isUrgent ? "true" : "false",
+                          onChange: (e) =>
+                            setFormData({
+                              ...formData,
+                              isUrgent: e.target.value === "true",
+                            }),
+                        },
+                        React.createElement("option", { value: "false" }, "否"),
+                        React.createElement("option", { value: "true" }, "是"),
+                      ),
+                    ),
                   ),
+                  formData.isUrgent &&
+                    React.createElement(
+                      "div",
+                      { className: "form-item" },
+                      React.createElement(
+                        "label",
+                        null,
+                        React.createElement(
+                          "span",
+                          { className: "required" },
+                          "*",
+                        ),
+                        "紧急原因",
+                      ),
+                      React.createElement("input", {
+                        value: formData.urgentReason || "",
+                        onChange: (e) =>
+                          setFormData({
+                            ...formData,
+                            urgentReason: e.target.value,
+                          }),
+                        placeholder: "请填写紧急原因",
+                      }),
+                    ),
                   React.createElement(
                     "div",
                     { className: "form-row" },
@@ -1871,7 +2478,7 @@
                     { className: "form-item" },
                     React.createElement("label", null, "面向人群"),
                     React.createElement("input", {
-                      value: formData.targetAudience,
+                      value: formData.targetAudience || "",
                       onChange: (e) =>
                         setFormData({
                           ...formData,
@@ -1885,7 +2492,7 @@
                     { className: "form-item" },
                     React.createElement("label", null, "活动描述"),
                     React.createElement("textarea", {
-                      value: formData.description,
+                      value: formData.description || "",
                       onChange: (e) =>
                         setFormData({
                           ...formData,
@@ -1907,6 +2514,249 @@
                     "button",
                     { className: "btn btn-primary", onClick: handleSubmit },
                     editingActivity ? "保存修改" : "发布活动",
+                  ),
+                ),
+              ),
+            ),
+          rejectModal &&
+            React.createElement(
+              "div",
+              {
+                className: "modal-overlay",
+                onClick: () => setRejectModal(false),
+              },
+              React.createElement(
+                "div",
+                {
+                  className: "modal",
+                  style: { width: 480 },
+                  onClick: (e) => e.stopPropagation(),
+                },
+                React.createElement(
+                  "div",
+                  { className: "modal-header" },
+                  "审核驳回",
+                  React.createElement(
+                    "button",
+                    {
+                      className: "close-btn",
+                      onClick: () => setRejectModal(false),
+                    },
+                    "×",
+                  ),
+                ),
+                React.createElement(
+                  "div",
+                  { className: "modal-body" },
+                  React.createElement(
+                    "div",
+                    { className: "form-item" },
+                    React.createElement(
+                      "label",
+                      null,
+                      React.createElement(
+                        "span",
+                        { className: "required" },
+                        "*",
+                      ),
+                      "驳回原因",
+                    ),
+                    React.createElement("textarea", {
+                      value: rejectReason,
+                      onChange: (e) => setRejectReason(e.target.value),
+                      placeholder: "请填写驳回原因（必填）",
+                      style: { minHeight: 120 },
+                    }),
+                  ),
+                ),
+                React.createElement(
+                  "div",
+                  { className: "modal-footer" },
+                  React.createElement(
+                    "button",
+                    { className: "btn", onClick: () => setRejectModal(false) },
+                    "取消",
+                  ),
+                  React.createElement(
+                    "button",
+                    {
+                      className: "btn",
+                      style: {
+                        background: "#ff4d4f",
+                        color: "white",
+                        borderColor: "#ff4d4f",
+                      },
+                      onClick: handleDoReject,
+                    },
+                    "确认驳回",
+                  ),
+                ),
+              ),
+            ),
+          toggleUrgentModal &&
+            React.createElement(
+              "div",
+              {
+                className: "modal-overlay",
+                onClick: () => setToggleUrgentModal(false),
+              },
+              React.createElement(
+                "div",
+                {
+                  className: "modal",
+                  style: { width: 480 },
+                  onClick: (e) => e.stopPropagation(),
+                },
+                React.createElement(
+                  "div",
+                  { className: "modal-header" },
+                  "设为紧急活动",
+                  React.createElement(
+                    "button",
+                    {
+                      className: "close-btn",
+                      onClick: () => setToggleUrgentModal(false),
+                    },
+                    "×",
+                  ),
+                ),
+                React.createElement(
+                  "div",
+                  { className: "modal-body" },
+                  React.createElement(
+                    "div",
+                    { className: "form-item" },
+                    React.createElement(
+                      "label",
+                      null,
+                      React.createElement(
+                        "span",
+                        { className: "required" },
+                        "*",
+                      ),
+                      "紧急原因",
+                    ),
+                    React.createElement("textarea", {
+                      value: toggleUrgentReason,
+                      onChange: (e) => setToggleUrgentReason(e.target.value),
+                      placeholder: "请填写设置紧急的原因（必填）",
+                      style: { minHeight: 120 },
+                    }),
+                  ),
+                ),
+                React.createElement(
+                  "div",
+                  { className: "modal-footer" },
+                  React.createElement(
+                    "button",
+                    {
+                      className: "btn",
+                      onClick: () => setToggleUrgentModal(false),
+                    },
+                    "取消",
+                  ),
+                  React.createElement(
+                    "button",
+                    {
+                      className: "btn btn-warning",
+                      onClick: handleDoToggleUrgent,
+                    },
+                    "确认设置紧急",
+                  ),
+                ),
+              ),
+            ),
+          auditRecordsModal &&
+            React.createElement(
+              "div",
+              {
+                className: "modal-overlay",
+                onClick: () => setAuditRecordsModal(false),
+              },
+              React.createElement(
+                "div",
+                {
+                  className: "modal",
+                  style: { width: 640 },
+                  onClick: (e) => e.stopPropagation(),
+                },
+                React.createElement(
+                  "div",
+                  { className: "modal-header" },
+                  "审核记录 - " + auditRecordsActivityTitle,
+                  React.createElement(
+                    "button",
+                    {
+                      className: "close-btn",
+                      onClick: () => setAuditRecordsModal(false),
+                    },
+                    "×",
+                  ),
+                ),
+                React.createElement(
+                  "div",
+                  { className: "modal-body" },
+                  auditRecords.length === 0
+                    ? React.createElement(
+                        "div",
+                        { className: "empty" },
+                        "暂无审核记录",
+                      )
+                    : React.createElement(
+                        "div",
+                        { className: "timeline" },
+                        auditRecords.map((record, idx) =>
+                          React.createElement(
+                            "div",
+                            {
+                              key: record.id || idx,
+                              className:
+                                "timeline-item " +
+                                getAuditRecordTypeClass(record.type),
+                            },
+                            React.createElement(
+                              "div",
+                              { className: "timeline-time" },
+                              dayjs(record.createdAt || record.time).format(
+                                "YYYY-MM-DD HH:mm:ss",
+                              ),
+                            ),
+                            React.createElement(
+                              "div",
+                              { className: "timeline-title" },
+                              getAuditRecordTypeLabel(record.type),
+                            ),
+                            (record.reason || record.note || record.remark) &&
+                              React.createElement(
+                                "div",
+                                { className: "timeline-content" },
+                                record.reason || record.note || record.remark,
+                              ),
+                            React.createElement(
+                              "div",
+                              { className: "timeline-operator" },
+                              "操作人：" +
+                                (record.operatorName ||
+                                  record.operator ||
+                                  "系统") +
+                                (record.operatorRole
+                                  ? "（" + record.operatorRole + "）"
+                                  : ""),
+                            ),
+                          ),
+                        ),
+                      ),
+                ),
+                React.createElement(
+                  "div",
+                  { className: "modal-footer" },
+                  React.createElement(
+                    "button",
+                    {
+                      className: "btn btn-primary",
+                      onClick: () => setAuditRecordsModal(false),
+                    },
+                    "关闭",
                   ),
                 ),
               ),
@@ -2573,7 +3423,11 @@
                         user.totalHours + "h",
                       ),
                     ),
-                    React.createElement("td", null, user.certificateCount || 0 + "张"),
+                    React.createElement(
+                      "td",
+                      null,
+                      user.certificateCount || 0 + "张",
+                    ),
                     React.createElement(
                       "td",
                       null,
@@ -2629,8 +3483,7 @@
                         {
                           style: {
                             display: "grid",
-                            gridTemplateColumns:
-                              "repeat(4, 1fr)",
+                            gridTemplateColumns: "repeat(4, 1fr)",
                             gap: 12,
                             marginBottom: 20,
                           },
@@ -2789,8 +3642,7 @@
                               {
                                 style: {
                                   display: "grid",
-                                  gridTemplateColumns:
-                                    "repeat(2, 1fr)",
+                                  gridTemplateColumns: "repeat(2, 1fr)",
                                   gap: 10,
                                 },
                               },
@@ -2801,8 +3653,7 @@
                                     key: c.category,
                                     style: {
                                       padding: 12,
-                                      border:
-                                        "1px solid #f0f0f0",
+                                      border: "1px solid #f0f0f0",
                                       borderRadius: 8,
                                     },
                                   },
@@ -2814,9 +3665,8 @@
                                         fontWeight: 600,
                                       },
                                     },
-                                    (
-                                      categoryMap[c.category] || {}
-                                    ).label || c.category,
+                                    (categoryMap[c.category] || {}).label ||
+                                      c.category,
                                   ),
                                   React.createElement(
                                     "div",
@@ -2827,10 +3677,7 @@
                                         marginTop: 4,
                                       },
                                     },
-                                    c.count +
-                                      " 场 · " +
-                                      c.hours +
-                                      "h 志愿时长",
+                                    c.count + " 场 · " + c.hours + "h 志愿时长",
                                   ),
                                 ),
                               ),
@@ -2861,8 +3708,7 @@
                                   justifyContent: "space-between",
                                   gap: 10,
                                   height: 120,
-                                  borderBottom:
-                                    "1px solid #f0f0f0",
+                                  borderBottom: "1px solid #f0f0f0",
                                   padding: "12px 8px 0",
                                 },
                               },
@@ -2876,8 +3722,7 @@
                                       style: {
                                         flex: 1,
                                         display: "flex",
-                                        flexDirection:
-                                          "column",
+                                        flexDirection: "column",
                                         alignItems: "center",
                                       },
                                     },
@@ -2887,17 +3732,11 @@
                                         style: {
                                           width: "100%",
                                           height:
-                                            (Math.max(
-                                              m.count,
-                                              m.hours,
-                                            ) /
+                                            (Math.max(m.count, m.hours) /
                                               Math.max(
                                                 ...detailData.monthlyParticipation.map(
                                                   (x) =>
-                                                    Math.max(
-                                                      x.count,
-                                                      x.hours,
-                                                    ),
+                                                    Math.max(x.count, x.hours),
                                                 ),
                                                 1,
                                               )) *
@@ -2905,11 +3744,10 @@
                                             "px",
                                           background:
                                             "linear-gradient(180deg, #c41e3a, #ff7875)",
-                                          borderRadius:
-                                            "4px 4px 0 0",
+                                          borderRadius: "4px 4px 0 0",
                                           minHeight: 4,
                                         },
-                                      ),
+                                      },
                                       React.createElement(
                                         "div",
                                         {
@@ -2932,18 +3770,15 @@
                                             color: "#999",
                                           },
                                         },
-                                        m.count +
-                                          "场/" +
-                                          m.hours +
-                                          "h",
+                                        m.count + "场/" + m.hours + "h",
                                       ),
                                     ),
                                   ),
+                                ),
                             ),
                           )
                         : null,
                     ),
-                ),
               )
             : null,
         );
@@ -3076,9 +3911,7 @@
                 .then((res) => res.json())
                 .then((data) => {
                   if (data.success) {
-                    message.success(
-                      `通过 ${data.data.updated || 0} 张证明`,
-                    );
+                    message.success(`通过 ${data.data.updated || 0} 张证明`);
                     loadData();
                   } else {
                     message.error(data.message || "操作失败");
@@ -3245,8 +4078,7 @@
                       ),
                     )
                   : certs.map((c) => {
-                      const st =
-                        statusMap[c.status] || statusMap.pending;
+                      const st = statusMap[c.status] || statusMap.pending;
                       return React.createElement(
                         "tr",
                         { key: c.id },
@@ -3259,15 +4091,10 @@
                                 checked: selectedIds.includes(c.id),
                                 onChange: (e) => {
                                   if (e.target.checked) {
-                                    setSelectedIds([
-                                      ...selectedIds,
-                                      c.id,
-                                    ]);
+                                    setSelectedIds([...selectedIds, c.id]);
                                   } else {
                                     setSelectedIds(
-                                      selectedIds.filter(
-                                        (x) => x !== c.id,
-                                      ),
+                                      selectedIds.filter((x) => x !== c.id),
                                     );
                                   }
                                 },
@@ -3355,9 +4182,9 @@
                                 { style: { fontSize: 12, color: "#bbb" } },
                                 c.approver
                                   ? c.approver +
-                                    (c.rejectReason
-                                      ? "（" + c.rejectReason + "）"
-                                      : "")
+                                      (c.rejectReason
+                                        ? "（" + c.rejectReason + "）"
+                                        : "")
                                   : "-",
                               ),
                         ),
@@ -3490,7 +4317,11 @@
             "div",
             { className: "page-header" },
             React.createElement("h2", null, "🏆 品牌活动成效汇总"),
-            React.createElement("p", null, "瑞净人家党建品牌活动多维度成效分析"),
+            React.createElement(
+              "p",
+              null,
+              "瑞净人家党建品牌活动多维度成效分析",
+            ),
           ),
           React.createElement(
             "div",
@@ -3498,11 +4329,7 @@
             React.createElement(
               "div",
               { className: "stat-card" },
-              React.createElement(
-                "div",
-                { className: "label" },
-                "覆盖活动数",
-              ),
+              React.createElement("div", { className: "label" }, "覆盖活动数"),
               React.createElement(
                 "div",
                 { className: "value" },
@@ -3555,11 +4382,7 @@
             React.createElement(
               "div",
               { className: "stat-card" },
-              React.createElement(
-                "div",
-                { className: "label" },
-                "发放证明",
-              ),
+              React.createElement("div", { className: "label" }, "发放证明"),
               React.createElement(
                 "div",
                 { className: "value" },
@@ -3586,8 +4409,7 @@
               React.createElement(
                 "div",
                 { className: "value" },
-                "★ " +
-                  (stats.avgRating ? stats.avgRating.toFixed(1) : "0.0"),
+                "★ " + (stats.avgRating ? stats.avgRating.toFixed(1) : "0.0"),
               ),
               React.createElement(
                 "div",
@@ -3641,10 +4463,8 @@
               trend.length === 0
                 ? "暂无数据"
                 : trend.slice(-12).map((m) => {
-                    const regH =
-                      ((m.registrations || 0) / maxTrendCount) * 100;
-                    const ckH =
-                      ((m.checkins || 0) / maxTrendCount) * 100;
+                    const regH = ((m.registrations || 0) / maxTrendCount) * 100;
+                    const ckH = ((m.checkins || 0) / maxTrendCount) * 100;
                     return React.createElement(
                       "div",
                       {
@@ -3731,7 +4551,7 @@
                     verticalAlign: "middle",
                     borderRadius: 2,
                   },
-                ),
+                },
                 " 报名数",
                 React.createElement("span", { style: { margin: "0 16px" } }),
                 React.createElement(
@@ -3764,10 +4584,15 @@
               ? "暂无数据"
               : React.createElement(
                   "div",
-                  { style: { display: "flex", flexDirection: "column", gap: 20 } },
+                  {
+                    style: {
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 20,
+                    },
+                  },
                   eff.map((cat) => {
-                    const info =
-                      categoryMap[cat.category] || {};
+                    const info = categoryMap[cat.category] || {};
                     return React.createElement(
                       "div",
                       { key: cat.category },
@@ -3817,9 +4642,7 @@
                             top: 0,
                             height: "100%",
                             width:
-                              ((cat.registrations || 0) / maxVal) *
-                                100 +
-                              "%",
+                              ((cat.registrations || 0) / maxVal) * 100 + "%",
                             background:
                               "linear-gradient(90deg,#c41e3a,#ff7875)",
                             opacity: 0.85,
@@ -3832,9 +4655,7 @@
                             left: 0,
                             top: 4,
                             height: 16,
-                            width:
-                              ((cat.checkins || 0) / maxVal) * 100 +
-                              "%",
+                            width: ((cat.checkins || 0) / maxVal) * 100 + "%",
                             background:
                               "linear-gradient(90deg,#52c41a,#95de64)",
                             borderRadius: 8,
@@ -3960,8 +4781,7 @@
                 { className: "card-title" },
                 "⭐ 高评分活动排行",
               ),
-              !stats.topRatedActivities ||
-              stats.topRatedActivities.length === 0
+              !stats.topRatedActivities || stats.topRatedActivities.length === 0
                 ? "暂无数据"
                 : React.createElement(
                     "table",
@@ -4035,9 +4855,8 @@
                               {
                                 className:
                                   "tag " +
-                                  ((
-                                    categoryMap[a.category] || {}
-                                  ).tagClass || ""),
+                                  ((categoryMap[a.category] || {}).tagClass ||
+                                    ""),
                               },
                               (categoryMap[a.category] || {}).label,
                             ),
@@ -4051,11 +4870,7 @@
                               "★ " + a.avgRating.toFixed(1),
                             ),
                           ),
-                          React.createElement(
-                            "td",
-                            null,
-                            a.feedbackCount,
-                          ),
+                          React.createElement("td", null, a.feedbackCount),
                         ),
                       ),
                     ),
