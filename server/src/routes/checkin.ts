@@ -6,78 +6,123 @@ const router = Router();
 // 签到
 router.post("/", (req: Request, res: Response) => {
   const { activityId, userId, serviceHours } = req.body;
+  const activityIdNum = Number(activityId);
+  const userIdNum = Number(userId);
 
-  // 检查是否已报名
-  const registration = db
-    .prepare(
+  const checkinTransaction = db.transaction(() => {
+    const registration = db
+      .prepare(
+        `
+      SELECT * FROM registrations WHERE activityId = ? AND userId = ? AND status = 'registered'
+    `,
+      )
+      .get(activityIdNum, userIdNum);
+
+    if (!registration) {
+      return {
+        error: { status: 400, message: "未报名此活动或不在正式名单中" },
+      };
+    }
+
+    const activity = db
+      .prepare("SELECT * FROM activities WHERE id = ?")
+      .get(activityIdNum);
+    let hours = serviceHours;
+    if (
+      !hours &&
+      activity &&
+      (activity as any).category === "volunteer_service"
+    ) {
+      hours = (activity as any).serviceHours || 2;
+    }
+
+    db.prepare(
       `
-    SELECT * FROM registrations WHERE activityId = ? AND userId = ? AND status = 'registered'
-  `,
-    )
-    .get(Number(activityId), Number(userId));
+      INSERT OR IGNORE INTO checkin_records (activityId, userId, status)
+      VALUES (?, ?, 'pending')
+    `,
+    ).run(activityIdNum, userIdNum);
 
-  if (!registration) {
-    res
-      .status(400)
-      .json({ success: false, message: "未报名此活动或不在正式名单中" });
-    return;
-  }
+    const stmt = db.prepare(`
+      UPDATE checkin_records 
+      SET status = 'checked_in', checkinTime = CURRENT_TIMESTAMP, serviceHours = ?
+      WHERE activityId = ? AND userId = ?
+    `);
 
-  // 检查活动是否是志愿服务类型
-  const activity = db
-    .prepare("SELECT * FROM activities WHERE id = ?")
-    .get(Number(activityId));
-  let hours = serviceHours;
-  if (
-    !hours &&
-    activity &&
-    (activity as any).category === "volunteer_service"
-  ) {
-    hours = (activity as any).serviceHours || 2;
-  }
+    stmt.run(hours || 0, activityIdNum, userIdNum);
 
-  const stmt = db.prepare(`
-    UPDATE checkin_records 
-    SET status = 'checked_in', checkinTime = CURRENT_TIMESTAMP, serviceHours = ?
-    WHERE activityId = ? AND userId = ?
-  `);
-
-  const result = stmt.run(hours || 0, Number(activityId), Number(userId));
-
-  if (result.changes === 0) {
-    res.status(404).json({ success: false, message: "签到记录不存在" });
-    return;
-  }
-
-  res.json({
-    success: true,
-    message: "签到成功",
-    data: { serviceHours: hours || 0 },
+    return { success: { serviceHours: hours || 0 } };
   });
+
+  try {
+    const result = checkinTransaction();
+    if (result.error) {
+      res
+        .status(result.error.status)
+        .json({ success: false, message: result.error.message });
+    } else {
+      res.json({
+        success: true,
+        message: "签到成功",
+        data: result.success,
+      });
+    }
+  } catch (err) {
+    res.status(500).json({ success: false, message: "签到失败，请稍后重试" });
+  }
 });
 
 // 获取活动签到列表
 router.get("/activity/:activityId", (req: Request, res: Response) => {
   const { activityId } = req.params;
+  const activityIdNum = Number(activityId);
 
-  const records = db
+  const rawRecords = db
     .prepare(
       `
-    SELECT c.*, u.name, u.phone, u.isPartyMember, r.status as registrationStatus
-    FROM checkin_records c
-    JOIN users u ON c.userId = u.id
-    JOIN registrations r ON c.activityId = r.activityId AND c.userId = r.userId
-    WHERE c.activityId = ? AND r.status = 'registered'
+    SELECT 
+      r.id as registrationId,
+      r.status as registrationStatus,
+      r.registeredAt,
+      r.waitlistOrder,
+      COALESCE(c.id, 0) as checkinRecordId,
+      COALESCE(c.status, 'pending') as status,
+      c.checkinTime,
+      COALESCE(c.serviceHours, 0) as serviceHours,
+      u.id as userId,
+      u.name,
+      u.phone,
+      u.isPartyMember
+    FROM registrations r
+    JOIN users u ON r.userId = u.id
+    LEFT JOIN checkin_records c ON r.activityId = c.activityId AND r.userId = c.userId
+    WHERE r.activityId = ? AND r.status = 'registered'
     ORDER BY 
-      CASE c.status 
+      CASE COALESCE(c.status, 'pending') 
         WHEN 'checked_in' THEN 1 
         WHEN 'pending' THEN 2 
         ELSE 3 
       END,
-      c.checkinTime ASC
+      c.checkinTime ASC,
+      r.registeredAt ASC
   `,
     )
-    .all(Number(activityId));
+    .all(activityIdNum);
+
+  const records = rawRecords.map((r: any) => ({
+    id: r.checkinRecordId || r.registrationId,
+    activityId: activityIdNum,
+    userId: r.userId,
+    status: r.status,
+    checkinTime: r.checkinTime,
+    serviceHours: r.serviceHours,
+    name: r.name,
+    phone: r.phone,
+    isPartyMember: r.isPartyMember,
+    registrationStatus: r.registrationStatus,
+    registrationId: r.registrationId,
+    registeredAt: r.registeredAt,
+  }));
 
   res.json({
     success: true,
@@ -110,21 +155,54 @@ router.get("/user/:userId", (req: Request, res: Response) => {
 // 标记缺席
 router.post("/absent", (req: Request, res: Response) => {
   const { activityId, userId } = req.body;
+  const activityIdNum = Number(activityId);
+  const userIdNum = Number(userId);
 
-  const stmt = db.prepare(`
-    UPDATE checkin_records 
-    SET status = 'absent', serviceHours = 0
-    WHERE activityId = ? AND userId = ?
-  `);
+  const absentTransaction = db.transaction(() => {
+    const registration = db
+      .prepare(
+        `
+      SELECT * FROM registrations WHERE activityId = ? AND userId = ? AND status = 'registered'
+    `,
+      )
+      .get(activityIdNum, userIdNum);
 
-  const result = stmt.run(Number(activityId), Number(userId));
+    if (!registration) {
+      return {
+        error: { status: 400, message: "未报名此活动或不在正式名单中" },
+      };
+    }
 
-  if (result.changes === 0) {
-    res.status(404).json({ success: false, message: "记录不存在" });
-    return;
+    db.prepare(
+      `
+      INSERT OR IGNORE INTO checkin_records (activityId, userId, status)
+      VALUES (?, ?, 'pending')
+    `,
+    ).run(activityIdNum, userIdNum);
+
+    const stmt = db.prepare(`
+      UPDATE checkin_records 
+      SET status = 'absent', serviceHours = 0
+      WHERE activityId = ? AND userId = ?
+    `);
+
+    stmt.run(activityIdNum, userIdNum);
+
+    return { success: true };
+  });
+
+  try {
+    const result = absentTransaction();
+    if (result.error) {
+      res
+        .status(result.error.status)
+        .json({ success: false, message: result.error.message });
+    } else {
+      res.json({ success: true, message: "已标记为缺席" });
+    }
+  } catch (err) {
+    res.status(500).json({ success: false, message: "操作失败，请稍后重试" });
   }
-
-  res.json({ success: true, message: "已标记为缺席" });
 });
 
 export default router;
